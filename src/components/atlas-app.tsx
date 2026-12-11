@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -195,10 +195,10 @@ export function AtlasApp() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const matchingCampuses = normalizedQuery.length < 2 ? [] : campuses.filter((item) => (item.name + " " + item.shortName + " " + item.aliases.join(" ")).toLowerCase().includes(normalizedQuery));
-  const campusPlaces = snapshot?.places ?? [];
-  const mapPlaces = selectedPlace && !campusPlaces.some((place) => place.slug === selectedPlace.slug)
+  const campusPlaces = snapshot?.campusSlug === campus.slug ? snapshot.places : [];
+  const mapPlaces = useMemo(() => selectedPlace && !campusPlaces.some((place) => place.slug === selectedPlace.slug)
     ? [...campusPlaces, selectedPlace]
-    : campusPlaces;
+    : campusPlaces, [campusPlaces, selectedPlace]);
   const selectedPlaceKey = selectedPlace ? `${selectedPlace.campusSlug}/${selectedPlace.slug}` : "";
   const isSelectedPlaceSaved = selectedPlace ? savedPlaces.includes(selectedPlaceKey) : false;
 

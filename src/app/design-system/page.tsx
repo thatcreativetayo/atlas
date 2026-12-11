@@ -141,7 +141,7 @@ export default function DesignSystemPage() {
               className="shrink-0 rounded-full px-4 py-2.5 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink lg:block lg:rounded-full"
             >
               {label}
-            </Link>
+            </a>
           ))}
         </aside>
 
