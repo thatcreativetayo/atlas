@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import maplibregl, { type Map as MapLibreMap, type Marker } from "maplibre-gl";
+import maplibregl, { type GeoJSONSource, type Map as MapLibreMap, type Marker } from "maplibre-gl";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Compass01Icon } from "@hugeicons/core-free-icons";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -12,15 +12,19 @@ type Props = {
   selectedPlace: AtlasPlace | null;
   theme: "dark" | "light";
   onSelect: (place: AtlasPlace) => void;
+  routeGeometry?: { type: "LineString"; coordinates: [number, number][] } | null;
 };
 
-export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
+const DEFAULT_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+
+export function CampusMap({ places, selectedPlace, theme, onSelect, routeGeometry = null }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const style = process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE;
+
   useEffect(() => {
-    const style = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
-    if (!containerRef.current || !style || !places.length) return;
+    if (!containerRef.current || !places.length) return;
     const first = places[0]!;
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -38,7 +42,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
       map.remove();
       mapRef.current = null;
     };
-  }, [places]);
+  }, [style, places.length > 0]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -59,24 +63,48 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
     if (selectedPlace) map.flyTo({ center: selectedPlace.location.coordinates, zoom: 17, duration: 550 });
   }, [places, selectedPlace, onSelect]);
 
-  if (!process.env.NEXT_PUBLIC_MAP_STYLE_URL) {
-    return (
-      <div className="grid h-full min-h-[420px] place-items-center bg-[var(--map-ground)] px-6 text-center">
-        <div className="max-w-sm">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><HugeiconsIcon icon={Compass01Icon} size={23} /></div>
-          <p className="text-sm font-medium">Map provider not configured</p>
-          <p className="mt-2 text-xs leading-5 text-ink-muted">Add a licensed MapLibre style URL to enable the map. Place search remains available.</p>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const data = {
+      type: "FeatureCollection" as const,
+      features: routeGeometry ? [{
+        type: "Feature" as const,
+        properties: {},
+        geometry: routeGeometry,
+      }] : [],
+    };
+    const syncRoute = () => {
+      if (!map.isStyleLoaded()) return;
+      const source = map.getSource("atlas-route") as GeoJSONSource | undefined;
+      if (source) source.setData(data);
+      else {
+        map.addSource("atlas-route", { type: "geojson", data });
+        map.addLayer({
+          id: "atlas-route-line",
+          type: "line",
+          source: "atlas-route",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#fb7185",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 18, 6],
+            "line-opacity": 0.94,
+          },
+        });
+      }
+    };
+    if (map.isStyleLoaded()) syncRoute();
+    else map.once("load", syncRoute);
+    return () => { map.off("load", syncRoute); };
+  }, [routeGeometry]);
+
   if (!places.length) {
     return (
       <div className="grid h-full min-h-[420px] place-items-center bg-[var(--map-ground)] px-6 text-center">
         <div className="max-w-sm">
           <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><HugeiconsIcon icon={Compass01Icon} size={23} /></div>
-          <p className="text-sm font-medium">Campus map is being prepared</p>
-          <p className="mt-2 text-xs leading-5 text-ink-muted">Verified campus places will appear here when the dataset is published.</p>
+          <p className="text-sm font-medium">Verified campus places will appear here</p>
+          <p className="mt-2 text-xs leading-5 text-ink-muted">The map provider is ready. Atlas will show campus markers and walking paths when verified campus data is published.</p>
         </div>
       </div>
     );

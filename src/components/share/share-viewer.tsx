@@ -16,20 +16,22 @@ export function ShareViewer({ token }: { token: string }) {
   async function refresh() {
     try {
       const data = await fetchSharedLocation(token);
-      setLocation(data.location); setUpdatedAt(data.lastUpdatedAt); setExpiresAt(data.expiresAt); setState("active");
+      setLocation(data.location); setUpdatedAt(data.lastUpdatedAt); setExpiresAt(data.expiresAt); setState(data.accepted ? "active" : "consent");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "This link isn't available.");
       setState("expired");
     }
   }
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    void refresh().then(() => {
-      if (state === "active") interval = setInterval(() => void refresh(), 15000);
-    });
-    return () => { if (interval) clearInterval(interval); };
+    void refresh();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+  useEffect(() => {
+    if (state !== "active") return;
+    const interval = setInterval(() => void refresh(), 15000);
+    return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, token]);
 
   async function accept() {
     try { await acceptLocationShare(token); await refresh(); }

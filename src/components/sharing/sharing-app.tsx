@@ -37,14 +37,13 @@ export function SharingApp() {
     await navigator.clipboard.writeText(created.url);
     setStatus("Share link copied.");
   }
-  async function update(id: string) {
-    if (!navigator.geolocation) { setError("Location isn't supported by this browser."); return; }
-    navigator.geolocation.getCurrentPosition(async (position) => {
-      try {
-        await updateSharedLocation(id, position.coords.latitude, position.coords.longitude, position.coords.accuracy);
-        setStatus(`Location updated at ${new Date().toLocaleTimeString()}.`);
-      } catch (cause) { setError(cause instanceof Error ? cause.message : "Couldn't update location."); }
-    }, () => setError("Location permission wasn't granted."), { enableHighAccuracy: false, timeout: 10000, maximumAge: 15000 });
+  async function update(id: string): Promise<void> {
+    if (!navigator.geolocation) throw new Error("Location isn't supported by this browser.");
+    const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, () => reject(new Error("Location permission wasn't granted.")), { enableHighAccuracy: false, timeout: 10000, maximumAge: 15000 });
+    });
+    await updateSharedLocation(id, position.coords.latitude, position.coords.longitude, position.coords.accuracy);
+    setStatus(`Location updated at ${new Date().toLocaleTimeString()}.`);
   }
   async function start(id: string) {
     setError("");
@@ -52,7 +51,7 @@ export function SharingApp() {
       await update(id);
       setSharingId(id);
       if (timer.current) clearInterval(timer.current);
-      timer.current = setInterval(() => void update(id), 30000);
+      timer.current = setInterval(() => void update(id).catch((cause) => setError(cause instanceof Error ? cause.message : "Location update failed.")), 30000);
       setStatus("Sharing is active while this page stays open. Updates stop when you stop sharing, the link expires or the page closes.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Couldn't start sharing."); }
   }
