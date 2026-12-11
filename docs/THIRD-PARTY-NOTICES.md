@@ -1,8 +1,9 @@
-# Third-party components and assets
+# Third-party components and services
 
 - **Hugeicons** — icon library; see the upstream package and its licence.
-- **React Bits** — Spotlight Card and Glare Hover source adapted locally from David Haz's React Bits. React Bits is distributed under MIT + Commons Clause. https://reactbits.dev/
-- **21st.dev** — the Atlas command palette is an original implementation informed by the public interaction pattern and usage description of the 21st.dev Command Menu / Command Palette community components. It is not a copy of their gated component source. https://21st.dev/
-- **MapLibre GL JS** — map renderer; map style, tiles, fonts, sprites and attribution are separately configured and licensed by the selected provider.
+- **React Bits** — Spotlight Card, Glare Hover and Magnet source adapted locally from David Haz's React Bits. The upstream project uses MIT + Commons Clause v1.0: components may be included in an application, but must not be sold, sublicensed or redistributed as components on their own. https://reactbits.dev/ and https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
+- **21st.dev** — the Shimmer Button implementation is adapted from the public example on the official 21st MCP landing page. The Atlas command palette is an original implementation, not a copy of gated 21st component source. https://docs.21st.dev/mcp and https://mcp.21st.dev/
+- **MapLibre GL JS** — open-source map renderer; style, tiles, fonts, sprites and attribution are separately supplied by OpenFreeMap.
+- **OpenFreeMap** — default public MapLibre style: https://tiles.openfreemap.org/styles/liberty. Commercial use is permitted by the service; map data is OpenStreetMap-derived. MapLibre displays the style's attribution. Follow OpenFreeMap's offline limits and OpenStreetMap's ODbL attribution/share-alike requirements. https://openfreemap.org/ and https://www.openstreetmap.org/copyright
 
-Third-party component source is kept in the repository so the project can audit and customize it. Review upstream licences before redistributing components separately.
+Third-party source is kept in the repository so it can be audited and adapted. Review upstream terms before redistributing any component separately.

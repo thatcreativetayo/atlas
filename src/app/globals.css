@@ -99,3 +99,43 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   cursor: pointer;
 }
 .atlas-map-marker span { width: 6px; height: 6px; border-radius: 50%; background: white; }
+
+.atlas-shimmer-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.atlas-shimmer-button:active { transform: scale(.985); }
+.atlas-shimmer-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.atlas-shimmer-button:disabled { cursor: not-allowed; }
+.atlas-shimmer-label { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+.atlas-shimmer-sweep {
+  position: absolute;
+  z-index: 0;
+  inset: -40% auto -40% -45%;
+  width: 34%;
+  transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+  animation: atlas-shimmer 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.atlas-shimmer-neutral .atlas-shimmer-sweep { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent); }
+@keyframes atlas-shimmer {
+  0%, 66% { transform: translateX(0) skewX(-22deg); opacity: 0; }
+  72% { opacity: 1; }
+  100% { transform: translateX(480%) skewX(-22deg); opacity: 0; }
+}
+.atlas-thinking-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: atlas-dots 1.2s steps(4, end) infinite;
+}
+@keyframes atlas-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-shimmer-sweep, .atlas-thinking-dots::after { animation: none !important; }
+}

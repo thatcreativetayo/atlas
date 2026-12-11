@@ -1,0 +1,49 @@
+{
+  "name": "Atlas",
+  "framework": "next",
+  "styling": "tailwind-css-v4",
+  "typography": {
+    "family": "Google Sans Flex",
+    "weights": [
+      400,
+      500,
+      600
+    ]
+  },
+  "colors": {
+    "background": "#0d0b10",
+    "surface": "#151219",
+    "surfaceSoft": "#1d1922",
+    "text": "#f8f5f7",
+    "textSecondary": "#b7aeb8",
+    "accent": "#fb7185",
+    "accentStrong": "#f43f5e",
+    "border": "#342d39"
+  },
+  "radius": {
+    "card": 24,
+    "control": 16,
+    "pill": 999
+  },
+  "motion": {
+    "principles": [
+      "purposeful micro-interactions",
+      "respect prefers-reduced-motion",
+      "no decorative scroll reveal on primary content"
+    ],
+    "primary": "21st.dev shimmer button",
+    "reactBits": [
+      "Spotlight Card",
+      "Glare Hover",
+      "Magnet"
+    ]
+  },
+  "decisions": [
+    "dark-first with persistent light mode",
+    "rose accent",
+    "Google Sans Flex",
+    "Hugeicons",
+    "mobile-first app shell",
+    "minimal borders and no decorative gradients except subtle shimmer"
+  ]
+}

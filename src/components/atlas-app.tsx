@@ -17,6 +17,7 @@ import {
   Sun01Icon,
   Tick01Icon,
   UserCircleIcon,
+  SparklesIcon,
 } from "@hugeicons/core-free-icons";
 import { campuses, type Campus } from "@/lib/campuses";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
@@ -26,6 +27,7 @@ import { CampusMap } from "@/components/map/campus-map";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { apiConfigured, fetchCampusSnapshot, searchPlaces, sendFeedback, sendReport, type AtlasPlace, type CampusSnapshot } from "@/lib/api";
 import { readCampusSnapshot, saveCampusSnapshot } from "@/lib/offline";
+import { fetchCurrentUser, fetchSavedPlaces, savePlaces } from "@/lib/api";
 
 type Tab = "explore" | "saved" | "more";
 type Theme = "dark" | "light";
@@ -79,6 +81,8 @@ export function AtlasApp() {
   const [snapshotStatus, setSnapshotStatus] = useState<"loading" | "current" | "offline" | "empty">("loading");
   const [savedPlaces, setSavedPlaces] = useState<string[]>([]);
   const [savedPlaceRecords, setSavedPlaceRecords] = useState<AtlasPlace[]>([]);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [accountLoaded, setAccountLoaded] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
@@ -116,6 +120,28 @@ export function AtlasApp() {
       window.removeEventListener("offline", updateOnline);
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function syncAccount() {
+      try {
+        const { user } = await fetchCurrentUser();
+        const remote = await fetchSavedPlaces();
+        if (cancelled) return;
+        setAccountEmail(user.email);
+        setSavedPlaces((current) => [...new Set([...current, ...remote.places.map((place) => `${place.campusSlug}/${place.slug}`)])]);
+      } catch { if (!cancelled) setAccountEmail(null); }
+      finally { if (!cancelled) setAccountLoaded(true); }
+    }
+    void syncAccount();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!accountLoaded || !accountEmail) return;
+    const places = savedPlaces.map((key) => { const [campusSlug, slug] = key.split("/"); return { campusSlug, slug }; }).filter((place): place is { campusSlug: string; slug: string } => Boolean(place.campusSlug && place.slug));
+    void savePlaces(places).catch(() => undefined);
+  }, [savedPlaces, accountLoaded, accountEmail]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -282,9 +308,10 @@ export function AtlasApp() {
             >
               <Icon icon={theme === "dark" ? Sun01Icon : Moon02Icon} size={19} />
             </button>
-            <button type="button" aria-label="Account options" className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent">
+            <Link href="/account" aria-label="Account options" className="grid size-9 place-items-center rounded-full bg-accent-soft text-accent">
               <Icon icon={UserCircleIcon} size={20} />
-            </button>
+            </Link>
+            <Link href="/assistant" className="hidden h-9 items-center gap-2 rounded-full bg-accent px-4 text-xs font-medium text-white transition hover:opacity-90 sm:inline-flex"><Icon icon={SparklesIcon} size={15} /> Ask Atlas</Link>
           </div>
         </div>
       </header>
@@ -296,6 +323,8 @@ export function AtlasApp() {
             <NavButton active={tab === "explore"} label="Explore" icon={Compass01Icon} onClick={() => setTab("explore")} />
             <NavButton active={tab === "saved"} label="Saved" icon={Bookmark01Icon} onClick={() => setTab("saved")} />
             <NavButton active={tab === "more"} label="More" icon={MoreHorizontalIcon} onClick={() => setTab("more")} />
+            <Link href="/directions" className="flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink"><Icon icon={Location01Icon} size={19} /><span>Directions</span></Link>
+            <Link href="/assistant" className="flex min-h-12 items-center gap-3 rounded-2xl px-4 text-sm text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink"><Icon icon={SparklesIcon} size={19} /><span>Assistant</span></Link>
           </nav>
           <div className="mt-auto rounded-2xl bg-surface-soft p-4">
             <p className="text-sm font-medium">Atlas for UniJos</p>
@@ -488,7 +517,7 @@ export function AtlasApp() {
 
                 <div className="rounded-2xl bg-surface-soft p-4">
                   <div className="flex items-center gap-2 text-sm font-medium"><Icon icon={InformationCircleIcon} size={17} /> Campus coverage</div>
-                  <p className="mt-2 text-xs leading-5 text-ink-secondary">Atlas currently lists the four campuses. Verified building and path records are still being prepared, so directions are not available yet.</p>
+                  <p className="mt-2 text-xs leading-5 text-ink-secondary">{campusPlaces.length ? `${campusPlaces.length} verified places are available in this campus snapshot.` : "The campus is listed, but verified building records have not been published yet. Directions unlock when verified entrances and pedestrian paths are imported."}</p>
                 </div>
               </aside>
             </div>
@@ -533,6 +562,13 @@ export function AtlasApp() {
             <section className="mx-auto max-w-[900px] px-4 py-10 sm:px-8 sm:py-14">
               <p className="text-sm text-ink-muted">Preferences and support</p>
               <h1 className="mt-2 text-3xl font-medium tracking-[-0.06em] sm:text-4xl">More</h1>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <Link href="/assistant" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-[var(--border)] transition hover:bg-surface-soft"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={SparklesIcon} /></span><span><span className="block text-sm font-medium">Ask Atlas</span><span className="mt-1 block text-xs text-ink-muted">Find verified places and campus guidance.</span></span></Link>
+                <Link href="/directions" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-[var(--border)] transition hover:bg-surface-soft"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} /></span><span><span className="block text-sm font-medium">Walking directions</span><span className="mt-1 block text-xs text-ink-muted">Route between verified campus entrances.</span></span></Link>
+                <Link href="/account" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-[var(--border)] transition hover:bg-surface-soft"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={UserCircleIcon} /></span><span><span className="block text-sm font-medium">{accountEmail ?? "Your account"}</span><span className="mt-1 block text-xs text-ink-muted">Sign in and sync saved places.</span></span></Link>
+                <Link href="/sharing" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-[var(--border)] transition hover:bg-surface-soft"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} /></span><span><span className="block text-sm font-medium">Location sharing</span><span className="mt-1 block text-xs text-ink-muted">Temporary links with recipient consent.</span></span></Link>
+                <Link href="/admin" className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-[var(--border)] transition hover:bg-surface-soft"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={InformationCircleIcon} /></span><span><span className="block text-sm font-medium">Moderation dashboard</span><span className="mt-1 block text-xs text-ink-muted">Private data review and imports.</span></span></Link>
+              </div>
               <p className="mt-2 text-sm text-ink-secondary">Make Atlas feel right for you.</p>
 
               <div className="mt-8 divide-y divide-[var(--border)] rounded-[24px] bg-surface px-5 sm:px-7">
@@ -579,6 +615,7 @@ export function AtlasApp() {
         <button type="button" onClick={() => setTab("explore")} className={"flex min-w-16 flex-col items-center gap-1 text-[10px] " + (tab === "explore" ? "text-accent" : "text-ink-muted")}><Icon icon={Compass01Icon} size={20} /><span>Explore</span></button>
         <button type="button" onClick={() => setTab("saved")} className={"flex min-w-16 flex-col items-center gap-1 text-[10px] " + (tab === "saved" ? "text-accent" : "text-ink-muted")}><Icon icon={Bookmark01Icon} size={20} /><span>Saved</span></button>
         <button type="button" onClick={() => setTab("more")} className={"flex min-w-16 flex-col items-center gap-1 text-[10px] " + (tab === "more" ? "text-accent" : "text-ink-muted")}><Icon icon={MoreHorizontalIcon} size={20} /><span>More</span></button>
+        <Link href="/assistant" className="flex min-w-16 flex-col items-center gap-1 text-[10px] text-ink-muted"><Icon icon={SparklesIcon} size={20} /><span>Ask</span></Link>
       </nav>
     </main>
   );
