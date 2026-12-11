@@ -1,72 +1,331 @@
-import "./design-system.css";
+"use client";
 
-const lightTokens = [
-  ["Canvas", "--background", "#FAF8F9"], ["Surface", "--surface", "#FFFFFF"],
-  ["Muted surface", "--surface-muted", "#F4EFF1"], ["Raised surface", "--surface-raised", "#FFFFFF"],
-  ["Primary ink", "--foreground", "#21191E"], ["Secondary ink", "--muted-foreground", "#62565D"],
-  ["Subtle ink", "--subtle", "#81747B"], ["Border", "--border", "#E7DDE1"],
-  ["Atlas rose", "--brand", "#E11D48"], ["Brand strong", "--brand-strong", "#BE123C"],
-  ["Brand tint", "--brand-muted", "#FFF1F2"], ["Focus ring", "--focus", "#E11D48"],
-];
-const typeScale = [
-  ["Display", "36 / 42", "Where to next?", "ds-display"],
-  ["Heading 1", "28 / 34", "Explore your campus", "ds-h1"],
-  ["Heading 2", "22 / 28", "Places around you", "ds-h2"],
-  ["Heading 3", "18 / 24", "Popular destinations", "ds-h3"],
-  ["Body", "14 / 22", "Find buildings, services and useful places across your campus.", "ds-body"],
-  ["Small", "12 / 18", "Updated a few minutes ago", "ds-small"],
-  ["Caption", "10 / 14", "CAMPUS DIRECTORY", "ds-caption"],
-];
-const spacing = [["2", "8px"], ["3", "12px"], ["4", "16px"], ["5", "20px"], ["6", "24px"], ["8", "32px"], ["10", "40px"], ["12", "48px"]];
-const radii = [["sm", "8px"], ["md", "12px"], ["lg", "16px"], ["xl", "20px"], ["2xl", "24px"], ["pill", "999px"]];
+import { useState } from "react";
 
-function Section({ id, eyebrow, title, description, children }: { id: string; eyebrow: string; title: string; description: string; children: React.ReactNode }) {
-  return <section className="ds-section" id={id}><div className="ds-section-heading"><span className="ds-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{description}</p></div>{children}</section>;
+const colors = [
+  { name: "canvas", value: "#FAF8F9", token: "bg-canvas" },
+  { name: "surface", value: "#FFFFFF", token: "bg-surface" },
+  { name: "soft surface", value: "#F4EFF1", token: "bg-surface-soft" },
+  { name: "ink", value: "#21191E", token: "text-ink" },
+  { name: "secondary ink", value: "#62565D", token: "text-ink-secondary" },
+  { name: "muted ink", value: "#81747B", token: "text-ink-muted" },
+  { name: "atlas rose", value: "#E11D48", token: "bg-accent" },
+  { name: "rose tint", value: "#FFF1F2", token: "bg-accent-soft" },
+];
+
+const typeStyles = [
+  { name: "display", size: "36 / 42", className: "text-4xl font-medium tracking-[-0.055em]", sample: "Find your way." },
+  { name: "heading one", size: "28 / 34", className: "text-[28px] font-medium tracking-[-0.045em]", sample: "Explore your campus" },
+  { name: "heading two", size: "22 / 28", className: "text-[22px] font-medium tracking-[-0.035em]", sample: "Places around you" },
+  { name: "heading three", size: "18 / 24", className: "text-lg font-medium tracking-[-0.025em]", sample: "Popular destinations" },
+  { name: "body", size: "14 / 22", className: "text-sm leading-[22px]", sample: "A clear, comfortable reading size for everyday interface content." },
+  { name: "small", size: "12 / 18", className: "text-xs leading-[18px]", sample: "Helpful supporting information" },
+  { name: "caption", size: "10 / 14", className: "text-[10px] leading-[14px] tracking-[0.04em]", sample: "Quiet metadata" },
+];
+
+const spacing = [
+  { name: "2", value: 8 },
+  { name: "3", value: 12 },
+  { name: "4", value: 16 },
+  { name: "5", value: 20 },
+  { name: "6", value: 24 },
+  { name: "8", value: 32 },
+  { name: "10", value: 40 },
+  { name: "12", value: 48 },
+];
+
+function Section({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string;
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="scroll-mt-28 py-16 sm:py-20">
+      <div className="mb-9 flex flex-col gap-2 sm:mb-11">
+        <h2 className="text-xl font-medium tracking-[-0.035em] text-ink sm:text-2xl">{title}</h2>
+        {note ? <p className="max-w-xl text-sm leading-6 text-ink-secondary">{note}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Swatch({ name, value, token }: (typeof colors)[number]) {
+  return (
+    <div className="group min-w-0">
+      <div
+        className="mb-3 aspect-[1.7] rounded-2xl ring-1 ring-black/[0.035] transition-transform duration-200 group-hover:-translate-y-0.5"
+        style={{ backgroundColor: value }}
+      />
+      <p className="text-sm font-medium text-ink">{name}</p>
+      <p className="mt-1 font-mono text-[11px] text-ink-muted">{value}</p>
+      <p className="mt-1 text-[11px] text-ink-muted">{token}</p>
+    </div>
+  );
 }
 
 export default function DesignSystemPage() {
-  return <main className="ds-page">
-    <header className="ds-topbar"><a href="/" className="ds-brand"><span className="ds-brand-mark">a</span><span>atlas</span><span className="ds-brand-divider" /> <small>DESIGN SYSTEM</small></a><a className="ds-back" href="/">← Back to Atlas</a></header>
-    <div className="ds-layout">
-      <aside className="ds-sidebar"><div className="ds-sidebar-label">FOUNDATIONS</div><a href="#overview">Overview</a><a href="#colour">Colour</a><a href="#type">Typography</a><a href="#spacing">Spacing & radius</a><div className="ds-sidebar-label">COMPONENTS</div><a href="#buttons">Buttons</a><a href="#fields">Fields</a><a href="#controls">Controls</a><a href="#status">Status</a><a href="#navigation">Navigation</a><a href="#cards">Cards & places</a><a href="#feedback">Feedback</a></aside>
-      <div className="ds-content">
-        <section className="ds-hero" id="overview"><span className="ds-eyebrow">ATLAS / PRODUCT LANGUAGE / V 1.0</span><h1>A system for finding<br/><em>your way around.</em></h1><p>The tokens and components Atlas is built from. Change them here first, then carry the same rules into every product screen.</p><div className="ds-hero-meta"><span><i/> Live components</span><span>Rose · Onest · Hugeicons</span><span>Light + dark foundations</span></div></section>
-        <Section id="colour" eyebrow="01 / FOUNDATIONS" title="Colour" description="Warm neutral surfaces keep the map quiet. Atlas rose is reserved for primary actions, active navigation and focus. Status colours communicate actual states.">
-          <div className="ds-token-grid">{lightTokens.map(([name, token, hex])=><div className="ds-token" key={token}><div className="ds-swatch" style={{background:hex}}/><div><strong>{name}</strong><small>{token}</small><code>{hex}</code></div></div>)}</div>
-          <div className="ds-status-colours">{[["Success","#16794A","#E8F5ED"],["Warning","#9A5B08","#FFF4D8"],["Danger","#B42336","#FDECEF"],["Info","#245E9B","#EAF2FC"]].map(([n,fg,bg])=><div className="ds-status-swatch" key={n}><span style={{color:fg,background:bg}}>{n}</span><code>{fg}</code></div>)}</div>
-        </Section>
-        <Section id="type" eyebrow="02 / FOUNDATIONS" title="Typography" description="Onest carries the interface. A compact scale keeps maps, place names and utility information readable without shouting.">
-          <div className="ds-type-list">{typeScale.map(([name,size,sample,cls])=><div className="ds-type-row" key={name}><div className="ds-type-meta"><strong>{name}</strong><small>{size}px · 400 / 500</small></div><div className={cls}>{sample}</div></div>)}</div>
-          <div className="ds-note">Use Regular 400 for editorial hierarchy and Medium 500 for controls, labels and emphasis. Avoid heavy display weights.</div>
-        </Section>
-        <Section id="spacing" eyebrow="03 / FOUNDATIONS" title="Spacing & radius" description="A predictable 4px-based rhythm. Corners are softly rounded, not pill-shaped by default.">
-          <div className="ds-foundation-columns"><div className="ds-foundation-panel"><h3>Spacing scale</h3>{spacing.map(([n,v])=><div className="ds-space-row" key={n}><code>{n}</code><div className="ds-space-track"><i style={{width:v}}/></div><small>{v}</small></div>)}</div><div className="ds-foundation-panel"><h3>Corner radius</h3><div className="ds-radius-grid">{radii.map(([n,v])=><div key={n}><div style={{borderRadius:v}}/><code>{n}</code><small>{v}</small></div>)}</div></div></div>
-          <div className="ds-elevation"><div><strong>Elevation 01</strong><small>Floating menus · subtle separation</small></div><div><strong>Elevation 02</strong><small>Dialogs · focused surfaces</small></div></div>
-        </Section>
-        <Section id="buttons" eyebrow="04 / COMPONENTS" title="Buttons" description="One clear primary action per state. Secondary actions stay quiet; destructive actions are explicit.">
-          <div className="ds-component-panel"><div className="ds-component-row"><button className="ds-btn ds-primary">Explore campus <span>↗</span></button><button className="ds-btn ds-secondary">Secondary</button><button className="ds-btn ds-ghost">Ghost action</button><button className="ds-btn ds-danger">Remove place</button></div><div className="ds-component-row"><button className="ds-btn ds-primary ds-sm">Small button</button><button className="ds-btn ds-primary">Default button</button><button className="ds-btn ds-primary ds-lg">Large button</button><button className="ds-btn ds-primary" disabled>Disabled</button></div><div className="ds-component-row"><button className="ds-btn ds-icon" aria-label="Search">⌕</button><button className="ds-btn ds-secondary ds-loading"><i/> Loading</button></div></div>
-        </Section>
-        <Section id="fields" eyebrow="05 / COMPONENTS" title="Fields" description="Labels stay visible. Helper and error copy sit close to the field they explain.">
-          <div className="ds-fields-grid"><label className="ds-field">Destination<input placeholder="Search buildings, places…" /></label><label className="ds-field">Campus<select defaultValue="naraguta"><option value="naraguta">Naraguta Campus</option><option>Bauchi Road Campus</option><option>Township Campus</option><option>Lamingo Campus</option></select><small>Choose the campus you want to explore.</small></label><label className="ds-field">Invalid search<input className="ds-invalid" defaultValue="Unknown destination" /><small className="ds-error-copy">We couldn't find that place. Try another name.</small></label><label className="ds-check"><input type="checkbox" defaultChecked/> Save this place for later</label></div>
-        </Section>
-        <Section id="controls" eyebrow="06 / COMPONENTS" title="Controls" description="Compact controls for switching views and refining a campus search.">
-          <div className="ds-component-panel"><div className="ds-tabs"><button className="active">Explore</button><button>Saved</button><button>Nearby</button></div><div className="ds-filter-row"><button className="ds-filter active">All places</button><button className="ds-filter">Academic</button><button className="ds-filter">Food</button><button className="ds-filter">Services</button></div><div className="ds-toggle-row"><span><strong>Map labels</strong><small>Show place names on the map</small></span><label className="ds-switch"><input type="checkbox" defaultChecked/><i/></label></div></div>
-        </Section>
-        <Section id="status" eyebrow="07 / COMPONENTS" title="Status" description="Never rely on colour alone. Pair every state with a readable label and, where useful, an icon.">
-          <div className="ds-status-list"><span className="ds-pill success">✓ Verified location</span><span className="ds-pill warning">◷ Awaiting review</span><span className="ds-pill danger">! Reported issue</span><span className="ds-pill neutral">○ Data unavailable</span><span className="ds-pill info">i New update</span></div>
-        </Section>
-        <Section id="navigation" eyebrow="08 / COMPONENTS" title="Navigation" description="Desktop uses a restrained icon rail. Mobile keeps the primary destinations within thumb reach.">
-          <div className="ds-nav-demo"><div className="ds-nav-item active"><span>⌖</span>Explore</div><div className="ds-nav-item"><span>♡</span>Saved</div><div className="ds-nav-item"><span>···</span>More</div><div className="ds-nav-separator"/><small>ATLAS BETA</small></div>
-        </Section>
-        <Section id="cards" eyebrow="09 / COMPONENTS" title="Cards & places" description="Place cards prioritise the name, category and verification status. Avoid nested cards and decorative noise.">
-          <div className="ds-place-card"><div className="ds-place-art"><span>UJ</span><small>PLACE PREVIEW</small></div><div className="ds-place-body"><div className="ds-place-top"><span className="ds-category">ACADEMIC</span><span className="ds-pill success">✓ Verified</span></div><h3>Faculty of Natural Sciences</h3><p>Nar aguta Campus · Building</p><div className="ds-place-footer"><span>Location details available</span><button>View place ↗</button></div></div></div>
-          <div className="ds-empty-card"><span>⌖</span><strong>No places here yet</strong><p>Verified campus locations will appear as data is reviewed.</p><button className="ds-btn ds-secondary">Suggest a place</button></div>
-        </Section>
-        <Section id="feedback" eyebrow="10 / COMPONENTS" title="Feedback states" description="Tell people what happened, what it means and what they can do next.">
-          <div className="ds-feedback-stack"><div className="ds-alert success"><strong>✓ Saved</strong><span>This place is now in your saved list.</span></div><div className="ds-alert warning"><strong>Connection limited</strong><span>Showing the latest campus data stored on this device.</span></div><div className="ds-alert danger"><strong>Couldn't load places</strong><span>Check your connection and try again.</span><button>Retry</button></div></div>
-        </Section>
-        <footer className="ds-footer"><span>ATLAS DESIGN SYSTEM / V1.0</span><a href="/">Return to the app ↑</a></footer>
+  const [activeTab, setActiveTab] = useState("Explore");
+  const [selectedFilter, setSelectedFilter] = useState("All places");
+  const [enabled, setEnabled] = useState(true);
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <main className="min-h-screen bg-canvas text-ink">
+      <header className="sticky top-0 z-30 border-b border-ink/[0.045] bg-canvas/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <a href="/" className="flex items-center gap-2.5 text-ink no-underline">
+            <span className="grid size-8 place-items-center rounded-[11px] rounded-bl-[4px] bg-accent text-sm font-semibold text-white">a</span>
+            <span className="text-[17px] font-semibold tracking-[-0.06em]">atlas</span>
+            <span className="ml-2 hidden text-xs text-ink-muted sm:inline">/ design system</span>
+          </a>
+          <a href="/" className="rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink">
+            Back to atlas <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-[170px_minmax(0,820px)] lg:gap-20 lg:px-12">
+        <aside className="sticky top-[68px] z-20 -mx-5 flex gap-1 overflow-x-auto bg-canvas/95 px-5 py-3 backdrop-blur lg:mx-0 lg:block lg:h-[calc(100vh-68px)] lg:overflow-visible lg:bg-transparent lg:px-0 lg:py-12">
+          <p className="hidden px-3 pb-3 text-[10px] font-medium tracking-[0.08em] text-ink-muted lg:block">On this page</p>
+          {[
+            ["Foundations", "foundations"],
+            ["Colour", "colour"],
+            ["Typography", "typography"],
+            ["Spacing", "spacing"],
+            ["Components", "components"],
+            ["Buttons", "buttons"],
+            ["Inputs", "inputs"],
+            ["Navigation", "navigation"],
+            ["Feedback", "feedback"],
+          ].map(([label, id]) => (
+            <a
+              key={id}
+              href={id === "foundations" ? "#top" : `#${id}`}
+              className="shrink-0 rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink lg:block lg:rounded-lg"
+            >
+              {label}
+            </a>
+          ))}
+        </aside>
+
+        <div className="min-w-0 pb-20">
+          <section id="top" className="flex min-h-[440px] flex-col justify-center py-20 sm:min-h-[520px] sm:py-28">
+            <p className="mb-7 text-xs text-accent">Atlas · product language · 01</p>
+            <h1 className="max-w-2xl text-[clamp(3.25rem,8vw,6.5rem)] font-medium leading-[0.98] tracking-[-0.075em]">
+              Made to feel
+              <br />
+              <span className="text-accent">effortless.</span>
+            </h1>
+            <p className="mt-8 max-w-md text-sm leading-7 text-ink-secondary sm:text-base">
+              A quieter interface for finding your way around campus. Clear type, considered spacing and just enough colour.
+            </p>
+            <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-ink-muted">
+              <span>Onest</span>
+              <span>Tailwind CSS v4</span>
+              <span>Light and dark themes</span>
+            </div>
+          </section>
+
+          <Section id="foundations" title="Foundations" note="A small set of deliberate decisions, reused consistently across the product.">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[
+                ["Clarity", "Content leads. Decoration stays out of the way."],
+                ["Space", "Room to scan, pause and understand."],
+                ["Restraint", "Rose is an accent, not a background strategy."],
+              ].map(([title, description]) => (
+                <div key={title} className="py-4 sm:pr-5">
+                  <p className="mb-2 text-sm font-medium">{title}</p>
+                  <p className="text-sm leading-6 text-ink-secondary">{description}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="colour" title="Colour" note="Warm neutrals form the canvas. Rose marks the important moments; semantic colours are reserved for feedback.">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-6">
+              {colors.map((color) => <Swatch key={color.name} {...color} />)}
+            </div>
+            <div className="mt-12 flex flex-wrap gap-3">
+              {[
+                ["Success", "#E9F5ED", "#176B43"],
+                ["Warning", "#FFF4DF", "#87520B"],
+                ["Error", "#FCEBED", "#A51D32"],
+                ["Info", "#EAF1FA", "#245E9B"],
+              ].map(([label, background, foreground]) => (
+                <span key={label} style={{ backgroundColor: background, color: foreground }} className="rounded-full px-3 py-1.5 text-xs font-medium">
+                  {label}
+                </span>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="typography" title="Typography" note="Onest, mostly regular and medium. Hierarchy comes from scale and spacing rather than heavy weights or all-caps labels.">
+            <div className="divide-y divide-ink/[0.06]">
+              {typeStyles.map((style) => (
+                <div key={style.name} className="grid gap-3 py-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:items-center sm:gap-8">
+                  <div>
+                    <p className="text-xs font-medium text-ink">{style.name}</p>
+                    <p className="mt-1 text-[11px] text-ink-muted">{style.size}px</p>
+                  </div>
+                  <p className={`${style.className} text-ink`}>{style.sample}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="spacing" title="Spacing" note="A four-point base scale. Use larger gaps between ideas and tighter spacing only within related controls.">
+            <div className="max-w-xl space-y-5">
+              {spacing.map(({ name, value }) => (
+                <div key={name} className="grid grid-cols-[28px_minmax(0,1fr)_44px] items-center gap-4">
+                  <span className="font-mono text-[11px] text-ink-muted">{name}</span>
+                  <div className="h-2 rounded-full bg-surface-soft">
+                    <div className="h-2 rounded-full bg-accent/75" style={{ width: value }} />
+                  </div>
+                  <span className="text-right text-xs text-ink-muted">{value}px</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-12 flex flex-wrap gap-3">
+              {[
+                ["Small", "8px", "rounded-lg"],
+                ["Medium", "12px", "rounded-xl"],
+                ["Large", "16px", "rounded-2xl"],
+                ["Extra large", "24px", "rounded-3xl"],
+              ].map(([label, value, radius]) => (
+                <div key={label} className="flex items-center gap-3 pr-5">
+                  <div className={`size-12 bg-accent-soft ${radius}`} />
+                  <div><p className="text-xs font-medium">{label}</p><p className="mt-1 text-[11px] text-ink-muted">{value}</p></div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="components" title="Components" note="Useful, familiar patterns with restrained surfaces and consistent interaction states.">
+            <div className="space-y-12">
+              <div id="buttons">
+                <p className="mb-5 text-sm font-medium">Buttons</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white shadow-[0_2px_8px_rgba(190,18,60,0.10)] transition hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">Get directions <span aria-hidden="true">↗</span></button>
+                  <button className="rounded-xl bg-surface-soft px-5 py-3 text-sm font-medium text-ink transition hover:bg-ink/[0.08]">Secondary</button>
+                  <button className="rounded-xl px-4 py-3 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink">Quiet action</button>
+                  <button disabled className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white opacity-40">Disabled</button>
+                </div>
+              </div>
+
+              <div id="inputs" className="grid gap-8 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-medium">Search campus</span>
+                  <input
+                    placeholder="Places, faculties, hostels…"
+                    className="h-12 w-full rounded-xl bg-surface-soft px-4 text-sm text-ink outline-none transition placeholder:text-ink-muted focus:bg-surface focus:ring-2 focus:ring-accent/20"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-xs font-medium">Choose a campus</span>
+                  <select defaultValue="naraguta" className="h-12 w-full appearance-none rounded-xl bg-surface-soft px-4 text-sm text-ink outline-none focus:ring-2 focus:ring-accent/20">
+                    <option value="naraguta">Naraguta</option>
+                    <option value="bauchi-road">Bauchi Road</option>
+                    <option value="township">Township</option>
+                    <option value="lamingo">Lamingo</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <p className="mb-5 text-sm font-medium">Filters</p>
+                <div className="flex flex-wrap gap-2">
+                  {["All places", "Academic", "Food", "Services"].map((filter) => (
+                    <button
+                      key={filter}
+                      onClick={() => setSelectedFilter(filter)}
+                      className={`rounded-full px-4 py-2.5 text-xs transition ${selectedFilter === filter ? "bg-accent-soft text-accent-strong" : "bg-surface-soft text-ink-secondary hover:text-ink"}`}
+                    >
+                      {filter}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-5 text-sm font-medium">Tabs and toggle</p>
+                <div className="flex flex-wrap items-center justify-between gap-6">
+                  <div className="inline-flex rounded-xl bg-surface-soft p-1">
+                    {["Explore", "Saved", "Nearby"].map((tab) => (
+                      <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        className={`rounded-lg px-4 py-2 text-xs transition ${activeTab === tab ? "bg-surface text-ink shadow-[0_1px_5px_rgba(30,20,25,0.045)]" : "text-ink-muted hover:text-ink"}`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setEnabled(!enabled)} className="flex items-center gap-3 text-left" aria-pressed={enabled}>
+                    <span><span className="block text-xs font-medium">Map labels</span><span className="mt-1 block text-[11px] text-ink-muted">Show place names</span></span>
+                    <span className={`relative h-6 w-10 rounded-full transition ${enabled ? "bg-accent" : "bg-ink-muted/30"}`}>
+                      <span className={`absolute top-1 size-4 rounded-full bg-white transition ${enabled ? "left-5" : "left-1"}`} />
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          <Section id="navigation" title="Navigation" note="Navigation should feel present without competing with the map.">
+            <div className="flex max-w-md items-center gap-2 rounded-2xl bg-surface px-3 py-3 shadow-[0_8px_30px_rgba(38,20,28,0.035)]">
+              {[
+                ["⌖", "Explore"],
+                ["♡", "Saved"],
+                ["···", "More"],
+              ].map(([icon, label]) => (
+                <button key={label} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-xl py-3 text-xs transition ${label === "Explore" ? "bg-accent-soft text-accent-strong" : "text-ink-muted hover:bg-surface-soft"}`}>
+                  <span className="text-lg leading-none">{icon}</span>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="feedback" title="Feedback" note="Keep messages short, human and clear about what happens next.">
+            <div className="max-w-lg space-y-3">
+              <div className="flex items-center gap-3 rounded-xl bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><span>✓</span><span>Place saved</span></div>
+              <div className="flex items-center gap-3 rounded-xl bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><span>i</span><span>Showing the latest campus data stored on this device.</span></div>
+              <div className="flex items-center gap-3 rounded-xl bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><span>!</span><span>Couldn't load places. Check your connection and try again.</span></div>
+            </div>
+          </Section>
+
+          <Section id="places" title="Place preview" note="The place name and useful details come first.">
+            <article className="max-w-md overflow-hidden rounded-2xl bg-surface shadow-[0_8px_30px_rgba(38,20,28,0.035)]">
+              <div className="flex h-36 items-end justify-between bg-gradient-to-br from-[#F7E8EC] to-[#F8F4F4] p-5">
+                <span className="text-4xl font-medium tracking-[-0.07em] text-accent/80">UJ</span>
+                <span className="rounded-full bg-white/70 px-3 py-1.5 text-[11px] text-ink-secondary backdrop-blur">Academic</span>
+              </div>
+              <div className="p-5">
+                <h3 className="text-base font-medium tracking-[-0.025em]">Faculty of Natural Sciences</h3>
+                <p className="mt-1.5 text-xs text-ink-muted">Naraguta campus · Building</p>
+                <div className="mt-6 flex items-center justify-between">
+                  <span className="text-[11px] text-ink-muted">Location details pending verification</span>
+                  <button onClick={() => setSaved(!saved)} className="rounded-lg px-3 py-2 text-xs font-medium text-accent transition hover:bg-accent-soft">
+                    {saved ? "Saved" : "Save place"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          </Section>
+
+          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/[0.06] py-8 text-[11px] text-ink-muted">
+            <span>Atlas design system · v1</span>
+            <a href="/" className="text-ink-secondary transition hover:text-accent">Back to atlas ↗</a>
+          </footer>
+        </div>
       </div>
-    </div>
-  </main>;
+    </main>
+  );
 }
