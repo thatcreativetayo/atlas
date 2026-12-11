@@ -18,10 +18,10 @@ Atlas is a mobile-first campus discovery and pedestrian navigation PWA for UniJo
 ## Getting started
 
 1. Install Node.js 22 or newer.
-2. Copy \`.env.example\` to \`.env.local\`.
+2. Copy `.env.example` to `.env.local`.
 3. Install dependencies with pnpm.
-4. Run \`pnpm dev\`.
-5. Open \`http://localhost:3000\`.
+4. Run `pnpm dev`.
+5. Open `http://localhost:3000`.
 
 ## Current implementation
 
@@ -54,4 +54,4 @@ Offline app-shell caching is separate from campus-data snapshots and map tiles. 
 
 ## Source of truth
 
-Read \`AGENTS.md\` and the documents in \`docs/\` before making product or architecture changes.
+Read `AGENTS.md` and the documents in `docs/` before making product or architecture changes.

@@ -2,11 +2,11 @@
 
 ## React Bits
 
-The Spotlight Card component in `src/components/react-bits/spotlight-card.tsx` is adapted from React Bits by David Haz.
+The Spotlight Card component in `src/components/react-bits/spotlight-card.tsx` and Glare Hover component in `src/components/react-bits/glare-hover.tsx` are adapted from React Bits by David Haz.
 
 - Project: https://reactbits.dev
 - Source: https://github.com/DavidHDev/react-bits
-- Component: Spotlight Card
+- Components: Spotlight Card and Glare Hover
 - License: MIT + Commons Clause v1.0
 - Copyright: Copyright (c) 2026 David Haz
 

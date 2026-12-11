@@ -19,6 +19,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { campuses, type Campus } from "@/lib/campuses";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
+import GlareHover from "@/components/react-bits/glare-hover";
 import { PwaRegister } from "@/components/pwa-register";
 
 type Tab = "explore" | "saved" | "more";
@@ -201,14 +202,26 @@ export function AtlasApp() {
                     <h1 className="text-[clamp(2rem,4vw,3.1rem)] font-medium leading-[1.04] tracking-[-0.065em]">Find your way.</h1>
                     <p className="mt-2 max-w-lg text-sm leading-6 text-ink-secondary">Explore campus spaces and get to know your surroundings.</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleSavedCampus(campus)}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-surface-soft px-4 text-xs font-medium text-ink-secondary transition hover:text-ink"
+                  <GlareHover
+                    width="auto"
+                    height="auto"
+                    borderRadius="999px"
+                    borderColor="transparent"
+                    glareColor={theme === "dark" ? "#FB7185" : "#E11D48"}
+                    glareOpacity={0.18}
+                    glareSize={55}
+                    mode="hover"
+                    className="!rounded-full"
                   >
-                    <Icon icon={isCampusSaved ? Tick01Icon : Bookmark01Icon} size={16} />
-                    {isCampusSaved ? "Campus saved" : "Save campus"}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSavedCampus(campus)}
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-surface-soft px-4 text-xs font-medium text-ink-secondary transition hover:text-ink"
+                    >
+                      <Icon icon={isCampusSaved ? Tick01Icon : Bookmark01Icon} size={16} />
+                      {isCampusSaved ? "Campus saved" : "Save campus"}
+                    </button>
+                  </GlareHover>
                 </div>
 
                 <SpotlightCard
