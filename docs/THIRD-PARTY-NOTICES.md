@@ -1,15 +1,8 @@
-# Third-party notices
+# Third-party components and assets
 
-## React Bits
+- **Hugeicons** — icon library; see the upstream package and its licence.
+- **React Bits** — Spotlight Card and Glare Hover source adapted locally from David Haz's React Bits. React Bits is distributed under MIT + Commons Clause. https://reactbits.dev/
+- **21st.dev** — the Atlas command palette is an original implementation informed by the public interaction pattern and usage description of the 21st.dev Command Menu / Command Palette community components. It is not a copy of their gated component source. https://21st.dev/
+- **MapLibre GL JS** — map renderer; map style, tiles, fonts, sprites and attribution are separately configured and licensed by the selected provider.
 
-The Spotlight Card component in `src/components/react-bits/spotlight-card.tsx` and Glare Hover component in `src/components/react-bits/glare-hover.tsx` are adapted from React Bits by David Haz.
-
-- Project: https://reactbits.dev
-- Source: https://github.com/DavidHDev/react-bits
-- Components: Spotlight Card and Glare Hover
-- License: MIT + Commons Clause v1.0
-- Copyright: Copyright (c) 2026 David Haz
-
-The component source is included in this repository as part of the Atlas application. The original copyright and license terms are available in the upstream repository's `LICENSE.md`.
-
-React Bits permits use, modification and distribution as part of an application, website or product. The Commons Clause restriction prohibits selling, sublicensing or redistributing the components themselves as standalone software or as a component bundle.
+Third-party component source is kept in the repository so the project can audit and customize it. Review upstream licences before redistributing components separately.

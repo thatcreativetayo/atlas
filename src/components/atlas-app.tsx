@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -21,6 +21,10 @@ import { campuses, type Campus } from "@/lib/campuses";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
 import GlareHover from "@/components/react-bits/glare-hover";
 import { PwaRegister } from "@/components/pwa-register";
+import { CampusMap } from "@/components/map/campus-map";
+import { CommandPalette } from "@/components/ui/command-palette";
+import { apiConfigured, fetchCampusSnapshot, searchPlaces, sendFeedback, sendReport, type AtlasPlace, type CampusSnapshot } from "@/lib/api";
+import { readCampusSnapshot, saveCampusSnapshot } from "@/lib/offline";
 
 type Tab = "explore" | "saved" | "more";
 type Theme = "dark" | "light";
@@ -66,15 +70,30 @@ export function AtlasApp() {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState("General feedback");
   const [feedbackSaved, setFeedbackSaved] = useState(false);
+  const [feedbackStatus, setFeedbackStatus] = useState<"idle" | "sending" | "sent" | "draft">("idle");
+  const [feedbackError, setFeedbackError] = useState("");
+  const [placeResults, setPlaceResults] = useState<AtlasPlace[]>([]);
+  const [selectedPlace, setSelectedPlace] = useState<AtlasPlace | null>(null);
+  const [snapshot, setSnapshot] = useState<CampusSnapshot | null>(null);
+  const [snapshotStatus, setSnapshotStatus] = useState<"loading" | "current" | "offline" | "empty">("loading");
+  const [savedPlaces, setSavedPlaces] = useState<string[]>([]);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("atlas-theme");
     const storedCampus = window.localStorage.getItem("atlas-campus");
     const storedSaved = window.localStorage.getItem("atlas-saved-campuses");
+    const storedPlaces = window.localStorage.getItem("atlas-saved-places");
     if (storedTheme === "light" || storedTheme === "dark") setTheme(storedTheme);
     if (storedCampus) {
       const match = campuses.find((item) => item.slug === storedCampus);
       if (match) setCampus(match);
+    }
+    if (storedPlaces) {
+      try {
+        const parsed: unknown = JSON.parse(storedPlaces);
+        if (Array.isArray(parsed)) setSavedPlaces(parsed.filter((value): value is string => typeof value === "string"));
+      } catch { window.localStorage.removeItem("atlas-saved-places"); }
     }
     if (storedSaved) {
       try {
@@ -107,11 +126,57 @@ export function AtlasApp() {
     window.localStorage.setItem("atlas-saved-campuses", JSON.stringify(savedCampuses));
   }, [savedCampuses]);
 
-  const matchingCampuses = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return [];
-    return campuses.filter((item) => (item.name + " " + item.shortName + " " + item.aliases.join(" ")).toLowerCase().includes(normalized));
-  }, [query]);
+  useEffect(() => {
+    window.localStorage.setItem("atlas-saved-places", JSON.stringify(savedPlaces));
+  }, [savedPlaces]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setSnapshotStatus("loading");
+    async function loadSnapshot() {
+      try {
+        if (apiConfigured() && navigator.onLine) {
+          const fresh = await fetchCampusSnapshot(campus.slug, controller.signal);
+          await saveCampusSnapshot(fresh);
+          if (!controller.signal.aborted) { setSnapshot(fresh); setSnapshotStatus("current"); }
+          return;
+        }
+      } catch { /* keep the last known-good snapshot */ }
+      try {
+        const cached = await readCampusSnapshot(campus.slug);
+        if (!controller.signal.aborted) {
+          setSnapshot(cached);
+          setSnapshotStatus(cached ? "offline" : "empty");
+        }
+      } catch { if (!controller.signal.aborted) setSnapshotStatus("empty"); }
+    }
+    void loadSnapshot();
+    return () => controller.abort();
+  }, [campus.slug, online]);
+
+  useEffect(() => {
+    if (query.trim().length < 2 || !apiConfigured() || !online) { setPlaceResults([]); return; }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await searchPlaces(query.trim(), campus.slug, controller.signal);
+        if (!controller.signal.aborted) setPlaceResults(result.places);
+      } catch { if (!controller.signal.aborted) setPlaceResults([]); }
+    }, 220);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query, campus.slug, online]);
+
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setCommandOpen(true); }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const matchingCampuses = normalizedQuery.length < 2 ? [] : campuses.filter((item) => (item.name + " " + item.shortName + " " + item.aliases.join(" ")).toLowerCase().includes(normalizedQuery));
+  const campusPlaces = snapshot?.places ?? [];
 
   const savedCampusRecords = campuses.filter((item) => savedCampuses.includes(item.slug));
   const isCampusSaved = savedCampuses.includes(campus.slug);
@@ -119,6 +184,16 @@ export function AtlasApp() {
   function toggleSavedCampus(item: Campus) {
     setSavedCampuses((current) => current.includes(item.slug) ? current.filter((slug) => slug !== item.slug) : [...current, item.slug]);
   }
+
+  const toggleSavedPlace = useCallback((place: AtlasPlace) => {
+    const key = `${place.campusSlug}/${place.slug}`;
+    setSavedPlaces((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
+  }, []);
+
+  const selectPlace = useCallback((place: AtlasPlace) => {
+    setSelectedPlace(place);
+    setQuery("");
+  }, []);
 
   function requestLocation() {
     if (!("geolocation" in navigator)) {
@@ -137,28 +212,40 @@ export function AtlasApp() {
     );
   }
 
-  function saveFeedback(event: FormEvent<HTMLFormElement>) {
+  async function saveFeedback(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!feedback.trim()) return;
-    const draft = {
-      type: feedbackType,
-      message: feedback.trim(),
-      campus: campus.slug,
-      createdAt: new Date().toISOString(),
-      status: "local-draft"
-    };
-    window.localStorage.setItem("atlas-feedback-draft", JSON.stringify(draft));
-    setFeedback("");
-    setFeedbackSaved(true);
+    if (!feedback.trim() || feedbackStatus === "sending") return;
+    setFeedbackStatus("sending");
+    setFeedbackError("");
+    try {
+      if (!apiConfigured() || !navigator.onLine) throw new Error("offline");
+      if (feedbackType === "Report map information") {
+        await sendReport({ targetType: "campus", campusSlug: campus.slug, issueType: "other", note: feedback.trim() });
+      } else {
+        const type = feedbackType === "Something is not working" ? "bug" : feedbackType === "Suggest a feature" ? "feature" : "general";
+        await sendFeedback({ type, message: feedback.trim(), campusSlug: campus.slug });
+      }
+      setFeedback("");
+      setFeedbackSaved(true);
+      setFeedbackStatus("sent");
+    } catch (error) {
+      const draft = { type: feedbackType, message: feedback.trim(), campusSlug: campus.slug, createdAt: new Date().toISOString(), status: "local-draft" };
+      window.localStorage.setItem("atlas-feedback-draft", JSON.stringify(draft));
+      setFeedbackSaved(true);
+      setFeedbackStatus("draft");
+      if (error instanceof Error && error.message !== "offline") setFeedbackError(error.message);
+    }
   }
 
   return (
     <main className="min-h-dvh bg-canvas text-ink">
       <PwaRegister />
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} onExplore={() => setTab("explore")} onSaved={() => setTab("saved")} onSettings={() => setTab("more")} />
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-surface/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Brand />
           <div className="flex items-center gap-3 sm:gap-5">
+            <button type="button" onClick={() => setCommandOpen(true)} className="hidden h-9 items-center gap-2 rounded-xl bg-surface-soft px-3 text-xs text-ink-muted transition hover:text-ink sm:inline-flex" aria-label="Open command menu"><Icon icon={Search01Icon} size={15} /><span>Search Atlas</span><kbd className="rounded-md bg-surface px-1.5 py-1 text-[10px]">⌘ K</kbd></button>
             <span className="hidden items-center gap-2 text-xs text-ink-muted sm:inline-flex">
               <span className={"size-1.5 rounded-full " + (online ? "bg-emerald-400" : "bg-amber-400")} />
               {online ? "Online" : "Offline"}
@@ -235,9 +322,10 @@ export function AtlasApp() {
                     "--spotlight-card-surface": "var(--surface)",
                     "--spotlight-card-border": "var(--border)",
                     "--spotlight-card-shadow": "none"
-                  } as React.CSSProperties}
+                  } as CSSProperties}
                 >
                   <div className="relative min-h-[470px] overflow-hidden rounded-[26px] bg-[var(--map-ground)] sm:min-h-[560px]">
+                    <div className="absolute inset-0 z-0"><CampusMap places={campusPlaces} selectedPlace={selectedPlace} theme={theme} onSelect={selectPlace} /></div>
                     <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(var(--map-line) 1px, transparent 1px), linear-gradient(90deg, var(--map-line) 1px, transparent 1px)", backgroundSize: "64px 64px", maskImage: "radial-gradient(ellipse at center, black 10%, transparent 76%)" }} />
                     <div className="pointer-events-none absolute left-1/2 top-1/2 size-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
                     <div className="pointer-events-none absolute left-1/2 top-1/2 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
@@ -273,7 +361,7 @@ export function AtlasApp() {
                         <Icon icon={Location01Icon} size={19} />
                       </button>
                     </div>
-                    <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
+                    {!campusPlaces.length && <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
                       <div className="max-w-[390px]">
                         <div className="mx-auto mb-5 grid size-14 place-items-center rounded-[19px] bg-surface text-accent shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
                           <Icon icon={Location01Icon} size={25} />
@@ -287,9 +375,11 @@ export function AtlasApp() {
                         </span>
                       </div>
                     </div>
+                    </div>}
+                    {selectedPlace && <div className="absolute bottom-4 right-4 z-20 max-w-[min(320px,calc(100%-2rem))] rounded-2xl bg-surface p-4 shadow-xl"><p className="text-xs text-ink-muted">{selectedPlace.category}</p><p className="mt-1 text-sm font-medium">{selectedPlace.name}</p><p className="mt-1 text-xs text-ink-muted">{selectedPlace.department ?? campus.shortName}</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => toggleSavedPlace(selectedPlace)} className="rounded-full bg-accent-soft px-3 py-2 text-xs text-accent">{savedPlaces.includes(`${selectedPlace.campusSlug}/${selectedPlace.slug}`) ? "Saved" : "Save place"}</button><button type="button" onClick={() => setSelectedPlace(null)} className="rounded-full bg-surface-soft px-3 py-2 text-xs text-ink-secondary">Close</button></div></div>}
                     <div className="absolute bottom-4 left-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-surface/90 px-3 py-2 text-[11px] text-ink-muted backdrop-blur sm:bottom-5 sm:left-5">
                       <Icon icon={InformationCircleIcon} size={14} />
-                      <span>{locationStatus}</span>
+                      <span>{snapshotStatus === "current" ? "Campus data is current" : snapshotStatus === "offline" ? "Showing saved campus data" : snapshotStatus === "loading" ? "Checking campus data…" : locationStatus}</span>
                     </div>
                   </div>
                 </SpotlightCard>
@@ -305,13 +395,22 @@ export function AtlasApp() {
                   </div>
                   {query && (
                     <div className="mt-3 rounded-2xl bg-surface p-2">
+                      {placeResults.map((place) => (
+                        <button type="button" key={place.slug} onClick={() => selectPlace(place)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-soft">
+                          <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} size={17} /></span>
+                          <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{place.name}</span><span className="block text-xs text-ink-muted">{place.category} · verified</span></span>
+                          <Icon icon={ArrowUpRight01Icon} size={16} />
+                        </button>
+                      ))}
                       {matchingCampuses.length ? matchingCampuses.map((item) => (
                         <button type="button" key={item.slug} onClick={() => { setCampus(item); setQuery(""); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-soft">
                           <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} size={17} /></span>
                           <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.name}</span><span className="block text-xs text-ink-muted">Campus · Map data being verified</span></span>
                           <Icon icon={ArrowUpRight01Icon} size={16} />
                         </button>
-                      )) : <p className="px-3 py-4 text-xs leading-5 text-ink-muted">No campus match. Verified place search will appear as campus records are added.</p>}
+                      )) : null}
+                      {!placeResults.length && !matchingCampuses.length && <p className="px-3 py-4 text-xs leading-5 text-ink-muted">{apiConfigured() ? "No verified places or campus names matched." : "Connect atlas-api to search verified campus places."}</p>}
+                      {placeResults.length > 0 && <p className="px-3 pb-2 pt-1 text-[10px] text-ink-muted">Verified place records · {placeResults.length} results</p>}
                     </div>
                   )}
                 </div>
@@ -332,7 +431,7 @@ export function AtlasApp() {
                     "--spotlight-card-surface": "var(--surface)",
                     "--spotlight-card-border": "var(--border)",
                     "--spotlight-card-shadow": "none"
-                  } as React.CSSProperties}
+                  } as CSSProperties}
                 >
                   <div className="relative z-[2]">
                     {campuses.map((item) => (
@@ -365,10 +464,16 @@ export function AtlasApp() {
                 <div><h1 className="text-3xl font-medium tracking-[-0.06em] sm:text-4xl">Saved</h1><p className="mt-2 text-sm text-ink-secondary">Keep your favourite campuses close.</p></div>
                 <span className="rounded-full bg-surface-soft px-3 py-1.5 text-xs text-ink-muted">{savedCampusRecords.length} saved</span>
               </div>
-              {savedCampusRecords.length ? (
+              {savedCampusRecords.length || savedPlaces.length ? (
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                  {savedPlaces.map((key) => {
+                    const [campusSlug, placeSlug] = key.split("/");
+                    const place = (snapshot?.places ?? []).find((item) => item.campusSlug === campusSlug && item.slug === placeSlug);
+                    if (!place) return null;
+                    return <SpotlightCard key={key} theme={theme} intensity={0.1} spotlightColor={theme === "dark" ? "#FB7185" : "#E11D48"} className="!rounded-2xl !p-4" style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--border)", "--spotlight-card-shadow": "none" } as CSSProperties}><div className="relative z-[2] flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} /></span><div className="min-w-0 flex-1"><p className="text-sm font-medium">{place.name}</p><p className="mt-1 text-xs text-ink-muted">{place.category}</p></div><button type="button" onClick={() => toggleSavedPlace(place)} aria-label="Remove saved place" className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-soft"><Icon icon={Cancel01Icon} size={16} /></button></div></SpotlightCard>;
+                  })}
                   {savedCampusRecords.map((item) => (
-                    <SpotlightCard key={item.slug} theme={theme} intensity={0.1} spotlightColor={theme === "dark" ? "#FB7185" : "#E11D48"} className="!rounded-2xl !p-4" style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--border)", "--spotlight-card-shadow": "none" } as React.CSSProperties}>
+                    <SpotlightCard key={item.slug} theme={theme} intensity={0.1} spotlightColor={theme === "dark" ? "#FB7185" : "#E11D48"} className="!rounded-2xl !p-4" style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--border)", "--spotlight-card-shadow": "none" } as CSSProperties}>
                       <div className="relative z-[2] flex items-center gap-3">
                         <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} /></span>
                         <div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.shortName}</p><p className="mt-1 text-xs text-ink-muted">{item.name}</p></div>
@@ -422,10 +527,11 @@ export function AtlasApp() {
                   <label className="mt-5 block text-sm font-medium" htmlFor="feedback-message">Your message</label>
                   <textarea id="feedback-message" required value={feedback} onChange={(event) => { setFeedback(event.target.value); setFeedbackSaved(false); }} rows={4} placeholder="Tell us what could be better…" className="mt-2 w-full resize-y rounded-xl bg-surface-soft px-4 py-3 text-sm text-ink outline-none placeholder:text-ink-muted focus:ring-2 focus:ring-accent/50" />
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="max-w-sm text-xs leading-5 text-ink-muted">Feedback is saved as a local draft on this device. It is not sent to a server yet.</p>
-                    <button type="submit" className="rounded-full bg-accent px-5 py-3 text-xs font-medium text-white transition hover:opacity-90">Save draft</button>
+                    <p className="max-w-sm text-xs leading-5 text-ink-muted">{apiConfigured() ? "Submissions go to the Atlas API for review. If offline, Atlas keeps a local draft." : "Connect atlas-api to submit feedback. Until then, drafts stay on this device."}</p>
+                    <button type="submit" disabled={feedbackStatus === "sending"} className="rounded-full bg-accent px-5 py-3 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-60">{feedbackStatus === "sending" ? "Sending…" : "Send feedback"}</button>
                   </div>
-                  {feedbackSaved && <p role="status" className="mt-4 text-xs text-emerald-400">Your feedback draft is saved on this device.</p>}
+                  {feedbackSaved && <p role="status" className="mt-4 text-xs text-emerald-400">{feedbackStatus === "sent" ? "Thanks — your submission was received." : "Saved locally as a draft. It has not been sent."}</p>}
+                  {feedbackError && <p role="alert" className="mt-2 text-xs text-rose-400">{feedbackError}</p>}
                 </form>
               </div>
             </section>
