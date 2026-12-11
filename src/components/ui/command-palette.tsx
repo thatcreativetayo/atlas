@@ -12,11 +12,11 @@ export function CommandPalette({ open, onClose, onExplore, onSaved, onSettings }
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const commands: Command[] = [
+  const commands = useMemo<Command[]>(() => [
     { id: "explore", label: "Explore campuses", description: "Search places and browse the map", group: "Navigate", icon: Compass01Icon, action: onExplore },
     { id: "saved", label: "Open saved", description: "Your saved campuses and places", group: "Navigate", icon: Bookmark01Icon, action: onSaved },
     { id: "settings", label: "Preferences", description: "Appearance and feedback", group: "Navigate", icon: Settings01Icon, action: onSettings },
-  ];
+  ], [onExplore, onSaved, onSettings]);
   const filtered = useMemo(() => commands.filter((item) => `${item.label} ${item.description}`.toLowerCase().includes(query.toLowerCase())), [commands, query]);
   useEffect(() => {
     if (!open) { setQuery(""); setActive(0); return; }

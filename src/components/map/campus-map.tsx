@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import maplibregl, { type Map as MapLibreMap, type Marker } from "maplibre-gl";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Compass01Icon } from "@hugeicons/core-free-icons";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { AtlasPlace } from "@/lib/api";
 
@@ -64,7 +66,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
     return (
       <div className="grid h-full min-h-[420px] place-items-center bg-[var(--map-ground)] px-6 text-center">
         <div className="max-w-sm">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><span className="text-xl">⌖</span></div>
+          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><HugeiconsIcon icon={Compass01Icon} size={23} /></div>
           <p className="text-sm font-medium">Map provider not configured</p>
           <p className="mt-2 text-xs leading-5 text-ink-muted">Add a licensed MapLibre style URL to enable the map. Place search remains available.</p>
         </div>
