@@ -8,7 +8,7 @@ You are working on **Atlas**, a mobile-first campus discovery and pedestrian nav
 - Coverage ambition: all four official campuses — Naraguta, Bauchi Road, Township (Gangare), and Lamingo.
 - Experience: map-first, mobile-first, app-like web experience built with Next.js and Tailwind CSS.
 - Backend preference: MongoDB.
-- Brand: Onest typeface, Hugeicons, rose accent, complete dark and light themes.
+- Brand: Google Sans Flex typeface, Hugeicons, rose accent, complete dark and light themes.
 - Offline strategy: periodically refresh and retain useful campus data locally. Never promise full offline map tiles until the tile provider and browser implementation have been proven.
 - The user owns implementation with Codex. These documents are the product and design source of truth.
 
@@ -37,7 +37,7 @@ You are working on **Atlas**, a mobile-first campus discovery and pedestrian nav
 ## Preferred implementation conventions
 - Next.js App Router with TypeScript and Tailwind CSS.
 - PWA behaviour should use a manifest and a carefully scoped service worker.
-- Use Onest with a self-hosted or properly configured font source.
+- Use Google Sans Flex with a self-hosted or properly configured font source.
 - Use Hugeicons from the appropriate React package; prefer the free MIT-licensed icon set unless a valid Pro licence is supplied.
 - Use semantic HTML and accessible component primitives.
 - Keep geospatial data versioned and separate from user-generated content.

@@ -3,13 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  ArrowDown01Icon,
+  ArrowUpRight01Icon,
   Bookmark01Icon,
+  Cancel01Icon,
+  CommandIcon,
   Compass01Icon,
   Location01Icon,
   Moon02Icon,
   MoreHorizontalIcon,
   Search01Icon,
   Sun01Icon,
+  Tick01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { campuses, type Campus } from "@/lib/campuses";
 import { PwaRegister } from "@/components/pwa-register";
@@ -67,7 +73,7 @@ export function AtlasApp() {
           <button className="icon-button theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}>
             <Icon icon={theme === "light" ? Moon02Icon : Sun01Icon} />
           </button>
-          <button className="avatar-button" aria-label="Open account menu">T</button>
+          <button className="avatar-button" aria-label="Open account menu"><Icon icon={UserCircleIcon} size={19} /></button>
         </div>
       </header>
 
@@ -87,7 +93,7 @@ export function AtlasApp() {
                 <button className="campus-select" onClick={() => setCampusOpen(!campusOpen)} aria-expanded={campusOpen}>
                   <span className="campus-symbol"><Icon icon={Location01Icon} size={18} /></span>
                   <span className="campus-select-copy"><small>YOUR CAMPUS</small><strong>{campus.shortName}</strong></span>
-                  <span className="chevron">⌄</span>
+                  <span className="chevron" aria-hidden="true"><Icon icon={ArrowDown01Icon} size={16} /></span>
                 </button>
                 {campusOpen && (
                   <div className="campus-menu">
@@ -95,7 +101,7 @@ export function AtlasApp() {
                     {campuses.map((item) => (
                       <button key={item.slug} className={item.slug === campus.slug ? "campus-option selected" : "campus-option"} onClick={() => { setCampus(item); setCampusOpen(false); setQuery(""); }}>
                         <span><strong>{item.shortName}</strong><small>{item.name}</small></span>
-                        {item.slug === campus.slug && <span className="selected-check">✓</span>}
+                        {item.slug === campus.slug && <span className="selected-check" aria-hidden="true"><Icon icon={Tick01Icon} size={16} /></span>}
                       </button>
                     ))}
                   </div>
@@ -124,12 +130,12 @@ export function AtlasApp() {
             <div className="search-panel">
               <div className="search-heading">
                 <div><span className="eyebrow">FIND YOUR WAY</span><h2>Where to?</h2></div>
-                <span className="search-shortcut">⌘ K</span>
+                <span className="search-shortcut"><Icon icon={CommandIcon} size={12} /> <span>K</span></span>
               </div>
               <label className="search-field">
                 <Icon icon={Search01Icon} size={21} />
                 <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search places, faculties, hostels..." aria-label="Search campus places" />
-                {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
+                {query && <button type="button" className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><Icon icon={Cancel01Icon} size={17} /></button>}
               </label>
               {query ? (
                 <div className="search-results">
@@ -138,7 +144,7 @@ export function AtlasApp() {
                     <button className="search-result" key={item.slug} onClick={() => { setCampus(item); setQuery(""); }}>
                       <span className="result-icon"><Icon icon={Location01Icon} /></span>
                       <span><strong>{item.name}</strong><small>Campus · Map data being verified</small></span>
-                      <span className="result-arrow">↗</span>
+                      <span className="result-arrow" aria-hidden="true"><Icon icon={ArrowUpRight01Icon} size={16} /></span>
                     </button>
                   )) : <p className="no-results">No campus matches. Place search will be available as verified data is added.</p>}
                 </div>
