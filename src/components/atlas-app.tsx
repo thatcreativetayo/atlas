@@ -394,7 +394,6 @@ export function AtlasApp() {
                           Map data being verified
                         </span>
                       </div>
-                    </div>
                     </div>}
                     {selectedPlace && <div className="absolute bottom-4 right-4 z-20 max-w-[min(320px,calc(100%-2rem))] rounded-2xl bg-surface p-4 shadow-xl"><p className="text-xs text-ink-muted">{selectedPlace.category}</p><p className="mt-1 text-sm font-medium">{selectedPlace.name}</p><p className="mt-1 text-xs text-ink-muted">{selectedPlace.department ?? campus.shortName}</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => toggleSavedPlace(selectedPlace)} className="rounded-full bg-accent-soft px-3 py-2 text-xs text-accent">{savedPlaces.includes(`${selectedPlace.campusSlug}/${selectedPlace.slug}`) ? "Saved" : "Save place"}</button><button type="button" onClick={() => setSelectedPlace(null)} className="rounded-full bg-surface-soft px-3 py-2 text-xs text-ink-secondary">Close</button></div></div>}
                     <div className="absolute bottom-4 left-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-surface/90 px-3 py-2 text-[11px] text-ink-muted backdrop-blur sm:bottom-5 sm:left-5">
