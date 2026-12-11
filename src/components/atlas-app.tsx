@@ -14,6 +14,7 @@ import {
   MoreHorizontalIcon,
   Search01Icon,
   Sun01Icon,
+  Tick01Icon,
 } from "@hugeicons/core-free-icons";
 import { campuses, type Campus } from "@/lib/campuses";
 import { PwaRegister } from "@/components/pwa-register";
