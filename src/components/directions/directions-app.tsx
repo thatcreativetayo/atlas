@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, ArrowUpDownIcon, Location01Icon, Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowUpDownIcon, Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { campuses } from "@/lib/campuses";
 import { getWalkingRoute, searchPlaces, type AtlasPlace, type WalkingRoute } from "@/lib/api";
 import { CampusMap } from "@/components/map/campus-map";
