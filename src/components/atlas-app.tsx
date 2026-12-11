@@ -197,6 +197,8 @@ export function AtlasApp() {
   const mapPlaces = selectedPlace && !campusPlaces.some((place) => place.slug === selectedPlace.slug)
     ? [...campusPlaces, selectedPlace]
     : campusPlaces;
+  const selectedPlaceKey = selectedPlace ? `${selectedPlace.campusSlug}/${selectedPlace.slug}` : "";
+  const isSelectedPlaceSaved = selectedPlace ? savedPlaces.includes(selectedPlaceKey) : false;
 
   const savedCampusRecords = campuses.filter((item) => savedCampuses.includes(item.slug));
   const isCampusSaved = savedCampuses.includes(campus.slug);
@@ -381,21 +383,35 @@ export function AtlasApp() {
                         <Icon icon={Location01Icon} size={19} />
                       </button>
                     </div>
-                    {!mapPlaces.length && <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
-                      <div className="max-w-[390px]">
-                        <div className="mx-auto mb-5 grid size-14 place-items-center rounded-[19px] bg-surface text-accent shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
-                          <Icon icon={Location01Icon} size={25} />
+                    {!mapPlaces.length ? (
+                      <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
+                        <div className="max-w-[390px]">
+                          <div className="mx-auto mb-5 grid size-14 place-items-center rounded-[19px] bg-surface text-accent shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
+                            <Icon icon={Location01Icon} size={25} />
+                          </div>
+                          <p className="text-xs text-ink-muted">Campus map</p>
+                          <h2 className="mt-3 text-3xl font-medium tracking-[-0.06em] sm:text-4xl">A clearer way around <span className="text-accent">{campus.shortName}.</span></h2>
+                          <p className="mx-auto mt-3 max-w-[340px] text-sm leading-6 text-ink-secondary">We're validating building locations, entrances and walkable paths before publishing directions.</p>
+                          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-xs text-ink-secondary">
+                            <span className="size-1.5 rounded-full bg-amber-400" />
+                            Map data being verified
+                          </span>
                         </div>
-                        <p className="text-xs text-ink-muted">Campus map</p>
-                        <h2 className="mt-3 text-3xl font-medium tracking-[-0.06em] sm:text-4xl">A clearer way around <span className="text-accent">{campus.shortName}.</span></h2>
-                        <p className="mx-auto mt-3 max-w-[340px] text-sm leading-6 text-ink-secondary">We're validating building locations, entrances and walkable paths before publishing directions.</p>
-                        <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-xs text-ink-secondary">
-                          <span className="size-1.5 rounded-full bg-amber-400" />
-                          Map data being verified
-                        </span>
                       </div>
-                    </div>}
-                    {selectedPlace && <div className="absolute bottom-4 right-4 z-20 max-w-[min(320px,calc(100%-2rem))] rounded-2xl bg-surface p-4 shadow-xl"><p className="text-xs text-ink-muted">{selectedPlace.category}</p><p className="mt-1 text-sm font-medium">{selectedPlace.name}</p><p className="mt-1 text-xs text-ink-muted">{selectedPlace.department ?? campus.shortName}</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => toggleSavedPlace(selectedPlace)} className="rounded-full bg-accent-soft px-3 py-2 text-xs text-accent">{savedPlaces.includes(`${selectedPlace.campusSlug}/${selectedPlace.slug}`) ? "Saved" : "Save place"}</button><button type="button" onClick={() => setSelectedPlace(null)} className="rounded-full bg-surface-soft px-3 py-2 text-xs text-ink-secondary">Close</button></div></div>}
+                    ) : null}
+                    {selectedPlace ? (
+                      <div className="absolute bottom-4 right-4 z-20 max-w-[min(320px,calc(100%-2rem))] rounded-2xl bg-surface p-4 shadow-xl">
+                        <p className="text-xs text-ink-muted">{selectedPlace.category}</p>
+                        <p className="mt-1 text-sm font-medium">{selectedPlace.name}</p>
+                        <p className="mt-1 text-xs text-ink-muted">{selectedPlace.department ?? campus.shortName}</p>
+                        <div className="mt-3 flex gap-2">
+                          <button type="button" onClick={() => toggleSavedPlace(selectedPlace)} className="rounded-full bg-accent-soft px-3 py-2 text-xs text-accent">
+                            {isSelectedPlaceSaved ? "Saved" : "Save place"}
+                          </button>
+                          <button type="button" onClick={() => setSelectedPlace(null)} className="rounded-full bg-surface-soft px-3 py-2 text-xs text-ink-secondary">Close</button>
+                        </div>
+                      </div>
+                    ) : null}
                     <div className="absolute bottom-4 left-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-surface/90 px-3 py-2 text-[11px] text-ink-muted backdrop-blur sm:bottom-5 sm:left-5">
                       <Icon icon={InformationCircleIcon} size={14} />
                       <span>{snapshotStatus === "current" ? "Campus data is current" : snapshotStatus === "offline" ? "Showing saved campus data" : snapshotStatus === "loading" ? "Checking campus data…" : locationStatus}</span>
