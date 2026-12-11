@@ -1,6 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: "Onest", sans-serif;
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+}
+
 :root {
   color-scheme: light;
   --bg: #faf8f9;
@@ -16,9 +29,10 @@
   --accent-soft: #fff1f2;
   --map-ground: #f2eff0;
   --map-line: #e7e0e3;
-  --shadow: 0 12px 40px rgba(42, 20, 29, .08);
+  --shadow: 0 8px 30px rgba(38, 20, 28, 0.035);
   font-family: "Onest", sans-serif;
 }
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0d0b10;
@@ -34,14 +48,45 @@
   --accent-soft: #321923;
   --map-ground: #18151c;
   --map-line: #29232e;
-  --shadow: 0 12px 40px rgba(0, 0, 0, .24);
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
 }
-* { box-sizing: border-box; }
-html, body { min-height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: "Onest", sans-serif; -webkit-font-smoothing: antialiased; }
-button, input { font: inherit; }
-button { color: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; }
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Onest", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 3px;
+}
+
+/* Existing Atlas application shell. */
 .atlas-root { min-height: 100dvh; background: var(--bg); }
 .topbar { height: 68px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--surface); position: relative; z-index: 20; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
@@ -154,6 +199,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
   .mobile-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 68px; height: 48px; border: 0; background: transparent; color: var(--ink-muted); font-size: 9px; font-weight: 500; }
   .mobile-nav-item.active { color: var(--accent); }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
