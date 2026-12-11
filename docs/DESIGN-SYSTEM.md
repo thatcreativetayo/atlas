@@ -1,184 +1,68 @@
-# Atlas — Design System Direction
+# Atlas Design System
 
-**Status:** Initial design direction; exact tokens must be validated in browser/device prototypes.
+> The tokens and components Atlas is built from. Change them here first, then reuse them across every product screen.
 
-## 1. Brand principles
+The live, rendered reference is available at **/design-system**. It is implemented with the same global theme variables as the app; this document records the decisions and usage rules.
 
-Atlas should feel:
-- Calm and dependable.
-- Modern, precise and approachable.
-- Navigation-led, not dashboard-like.
-- Distinctive without relying on gradients or decorative effects.
-- Legible outdoors and in changing light.
+## Direction
 
-## 2. Confirmed design choices
+**Grounded, legible, quietly confident, campus-native, useful.**
 
-| Element | Decision |
-|---|---|
-| Typeface | Onest |
-| Icon system | Hugeicons |
-| Accent family | Rose |
-| Themes | Dark and light |
-| Layout | Mobile-first, app-like PWA |
-| Primary surface | Map |
-| Visual density | Restrained, high clarity |
+- Warm neutral surfaces keep the map and place content in focus.
+- Atlas rose is the single expressive brand accent.
+- Typography is compact and calm; avoid oversized dashboard headings in everyday product UI.
+- Use clear labels, generous touch targets and familiar navigation.
+- Avoid gradient-heavy surfaces, glassmorphism as decoration, excessive pills, nested cards and ornamental metrics.
 
-## 3. Palette exploration
+## Colour tokens
 
-The following are proposed starting tokens, not final approved colours. Validate contrast, map visibility and real-device legibility before locking.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` / `--background` | `#FAF8F9` | `#0D0B10` | App canvas |
+| `--surface` / `--card` | `#FFFFFF` | `#151219` | Cards, menus, controls |
+| `--surface-soft` / `--muted` | `#F4EFF1` | `#1D1922` | Quiet backgrounds |
+| `--surface-raised` | `#FFFFFF` | `#26212C` | Raised surfaces |
+| `--ink` / `--foreground` | `#21191E` | `#F8F5F7` | Primary text |
+| `--ink-secondary` | `#62565D` | `#B7AEB8` | Body/supporting text |
+| `--ink-muted` | `#81747B` | `#8A818D` | Captions, metadata |
+| `--border` | `#E7DDE1` | `#342D39` | Dividers, outlines |
+| `--accent` / `--brand` | `#E11D48` | `#FB7185` | Primary action, active state |
+| `--accent-strong` | `#BE123C` | `#F43F5E` | Hover/pressed |
+| `--accent-soft` | `#FFF1F2` | `#321923` | Selected/quiet brand surface |
 
-### Rose accent
-- Rose 50: `#FFF1F2`
-- Rose 100: `#FFE4E6`
-- Rose 200: `#FECDD3`
-- Rose 300: `#FDA4AF`
-- Rose 400: `#FB7185`
-- Rose 500: `#F43F5E`
-- Rose 600: `#E11D48`
-- Rose 700: `#BE123C`
-- Rose 800: `#9F1239`
-- Rose 900: `#881337`
+Status colours are semantic and must not be substituted with the brand colour: success green, warning amber, danger red, info blue. Always pair colour with text or an icon.
 
-Use one primary accent role. Do not scatter several competing pink/red shades through the interface.
+## Typography
 
-### Dark theme proposal
-- App background: `#0D0B10`
-- Base surface: `#151219`
-- Raised surface: `#1D1922`
-- Elevated surface: `#26212C`
-- Border: `#342D39`
-- Primary text: `#F8F5F7`
-- Secondary text: `#B7AEB8`
-- Muted text: `#8A818D`
-- Primary accent: `#FB7185`
-- Accent pressed: `#F43F5E`
+- Family: Onest.
+- Intended weights: 400 Regular and 500 Medium for new components.
+- Existing app shell may contain legacy 600/700 rules; migrate those when touching the corresponding component.
+- Scale: display 36/42, H1 28/34, H2 22/28, H3 18/24, body 14/22, small 12/18, caption 10/14.
+- Keep line lengths comfortable and avoid using display type for dense map interfaces.
 
-### Light theme proposal
-- App background: `#FAF8F9`
-- Base surface: `#FFFFFF`
-- Raised surface: `#FFFFFF`
-- Elevated surface: `#F4EFF1`
-- Border: `#E7DDE1`
-- Primary text: `#21191E`
-- Secondary text: `#62565D`
-- Muted text: `#81747B`
-- Primary accent: `#E11D48`
-- Accent pressed: `#BE123C`
+## Spacing and radius
 
-### Semantic colours
-Choose accessible semantic tokens for success, warning, danger and information independently of the brand accent. Every state must also include text, icon or shape cues; never colour alone.
+Spacing follows a 4px base: 4, 8, 12, 16, 20, 24, 32, 40, 48. Component radii: 8, 12, 16, 20, 24 and pill only for compact status/filter chips. Use one radius consistently within a component family.
 
-## 4. Typography — Onest
+## Components
 
-Use Onest as the only primary UI family. It is a variable sans-serif with a broad weight axis and is available under the SIL Open Font License through the Google Fonts repository.
+- Buttons: primary, secondary, ghost, destructive; small/default/large; include focus and disabled states.
+- Fields: visible labels, 44px control height, clear focus ring, helper and error text.
+- Controls: tabs, filters, selects, checkbox and toggle.
+- Status: verified, awaiting review, reported issue, unavailable, update.
+- Navigation: desktop icon rail; mobile bottom navigation.
+- Place cards: category, place name, campus/context, verification state and one clear action.
+- Feedback: success, warning, error; include a useful next step.
+- Empty/loading/offline states must explain what is happening without implying unavailable data exists.
 
-Recommended hierarchy:
-- Display / hero: 28–32 px, weight 600, restrained use.
-- Page title: 22–24 px, weight 600.
-- Section title: 16–18 px, weight 600.
-- Body: 14–16 px, weight 400–500.
-- Supporting text: 12–14 px, weight 400.
-- Numeric route metrics: 20–24 px, weight 600.
+## Accessibility
 
-Avoid using heavy weights everywhere. Prioritize readable line height and avoid truncating essential place names.
+- Body text contrast target >= 4.5:1; large text >= 3:1.
+- Visible keyboard focus; reduced-motion support.
+- Controls should have accessible names and visible labels.
+- Never use colour as the only status signal.
+- Touch targets should be at least 44px where practical.
 
-## 5. Icons — Hugeicons
+## Implementation rule
 
-Use Hugeicons consistently:
-- Prefer one style family throughout the product.
-- The free React package provides a rounded stroke set; Pro styles require a valid Pro licence.
-- Import only icons used so tree-shaking can reduce bundle size.
-- Pair unfamiliar icons with text labels.
-- Icon-only controls must have accessible names and tooltips where appropriate.
-- Do not use emoji as interface icons.
-- Avoid mixing Hugeicons with random icon packs.
-
-Official references:
-- https://hugeicons.com/docs/integrations/react/overview
-- https://github.com/hugeicons/hugeicons
-
-## 6. Layout and spacing
-
-Use a consistent 4 px base scale. Suggested spacing tokens:
-- 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 px.
-
-Mobile content gutters: 16 px baseline; allow 12 px only in dense map overlays where tested.
-Cards/sheets: 16–20 px internal padding.
-Touch targets: design for 44–48 px minimum wherever practical.
-Safe areas: respect iOS top/bottom insets and browser viewport changes.
-Bottom navigation: compact but comfortably tappable; never overlap the device home indicator.
-
-## 7. Shape and elevation
-
-- Use moderate corner radii: 12 px for controls, 16–20 px for sheets and major surfaces.
-- Prefer subtle borders and layered surfaces over large shadows.
-- Keep the map visually dominant.
-- Avoid nested cards and excessive glassmorphism.
-- Blur/translucency may be used sparingly for map overlays only when contrast remains strong.
-
-## 8. Map visual language
-
-The map must remain legible in both themes. Theme the map style separately from app chrome.
-
-Suggested feature hierarchy:
-- Campus boundary: subtle outline/fill.
-- Buildings: neutral polygons with clear selected state.
-- Paths: low-contrast lines until selected.
-- Selected route: rose line with a contrasting casing/outline.
-- Current location: clear dot and accuracy halo.
-- Destination: distinctive pin/marker with label.
-- Gates/entrances: consistent dedicated symbol.
-- Restricted/closed path: explicit visual treatment and accessible text explanation.
-
-Do not use the rose accent for every building or all paths. Preserve contrast between the selected route, buildings and background.
-
-## 9. Components to define
-
-- Search field with clear, loading and offline states.
-- Campus selector.
-- Search result row.
-- Category chip.
-- Place pin and selected pin.
-- Place detail bottom sheet.
-- Route preview panel.
-- Route step row.
-- Locate-me control.
-- Offline status indicator.
-- Save button.
-- Share sheet.
-- Report form.
-- Feedback confirmation.
-- Theme selector.
-- Empty, loading, error and stale-data states.
-- Bottom navigation.
-- Accessible dialog/sheet primitives.
-
-## 10. Motion
-
-Motion should clarify state changes, not decorate:
-- Short transitions for sheet expansion and selection.
-- No long map flyovers that delay a user in a hurry.
-- Respect `prefers-reduced-motion`.
-- Never use motion as the only feedback.
-- Avoid continuous pulsing or animated effects that drain battery.
-
-## 11. Responsive rules
-
-Design from 360–390 px mobile widths first, then test 320 px, 430 px, tablet and desktop.
-- Mobile: full map, floating search, bottom sheet, bottom nav.
-- Tablet: map plus optional side panel.
-- Desktop: map and persistent results/detail panel.
-- Keep touch-first interactions usable on touch laptops.
-- Avoid hover-only functionality.
-
-## 12. Design quality gates
-
-Before a screen is accepted:
-- Check dark and light theme.
-- Check outdoor-like brightness and low contrast.
-- Check long and duplicate place names.
-- Check 320 px and 390 px widths.
-- Check loading, empty, offline, stale and error states.
-- Check keyboard focus and screen-reader labels.
-- Check map overlays do not obscure important geography.
-- Check controls remain reachable with one hand.
+Every screen reads colour, type, spacing, radius and component rules from this page and the shared CSS tokens. Do not introduce ad-hoc hex values, radii or spacing. Add a new token here first when a real product need requires it.
