@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 
 type Variant = 'streak' | 'twin' | 'sheen';
 type Mode = 'hover' | 'follow' | 'loop' | 'click';
@@ -105,7 +105,7 @@ const GlareHover = ({
   const rimRef = useRef<HTMLSpanElement>(null);
   const engineRef = useRef<{ measure: () => void } | null>(null);
   const introRef = useRef(false);
-  const settings = { glareAngle, glareSize, transitionDuration, interval, playOnce, intro };
+  const settings = useMemo(() => ({ glareAngle, glareSize, transitionDuration, interval, playOnce, intro }), [glareAngle, glareSize, transitionDuration, interval, playOnce, intro]);
   const settingsRef = useRef(settings);
   useEffect(() => { settingsRef.current = settings; }, [settings]);
 
