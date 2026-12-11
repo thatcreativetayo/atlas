@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Google Sans Flex:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: "Onest", sans-serif;
+  --font-sans: "Google Sans Flex", sans-serif;
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
   --color-surface-soft: var(--surface-soft);
@@ -30,7 +30,7 @@
   --map-ground: #f2eff0;
   --map-line: #e7e0e3;
   --shadow: 0 8px 30px rgba(38, 20, 28, 0.035);
-  font-family: "Onest", sans-serif;
+  font-family: "Google Sans Flex", sans-serif;
 }
 
 :root[data-theme="dark"] {
@@ -64,7 +64,7 @@ body {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "Onest", sans-serif;
+  font-family: "Google Sans Flex", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

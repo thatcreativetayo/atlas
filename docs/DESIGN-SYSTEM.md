@@ -9,7 +9,7 @@ A restrained, map-first interface language for Atlas.
 - Surfaces separate through tone and layout before shadow.
 - Shadows stay nearly imperceptible and are reserved for floating layers.
 - Sentence case throughout. No all-caps labels or decorative metadata.
-- Onest is the interface typeface; regular and medium carry most of the hierarchy.
+- Google Sans Flex is the interface typeface; regular and medium carry most of the hierarchy.
 - Atlas rose is used sparingly for primary actions, selected states and focus.
 - Tailwind CSS v4 is the component styling layer. Shared semantic tokens are exposed through `@theme inline` in `src/app/globals.css`.
 
@@ -29,7 +29,7 @@ A restrained, map-first interface language for Atlas.
 
 ## Type
 
-Onest with a compact scale: display 36/42, heading 28/34, subheading 22/28, card title 18/24, body 14/22, supporting 12/18 and caption 10/14. Prefer sentence case and weight 400/500.
+Google Sans Flex with a compact scale: display 36/42, heading 28/34, subheading 22/28, card title 18/24, body 14/22, supporting 12/18 and caption 10/14. Prefer sentence case and weight 400/500.
 
 ## Layout and spacing
 
