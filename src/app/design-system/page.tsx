@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowUpRight01Icon, Bookmark01Icon, Compass01Icon, InformationCircleIcon, MoreHorizontalIcon, Tick01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
+
+function Icon({ icon, size = 18 }: { icon: typeof Compass01Icon; size?: number }) {
+  return <HugeiconsIcon icon={icon} size={size} strokeWidth={1.8} />;
+}
 
 const colors = [
   { name: "canvas", value: "#FAF8F9", token: "bg-canvas" },
@@ -86,7 +92,7 @@ export default function DesignSystemPage() {
             <span className="ml-2 hidden text-xs text-ink-muted sm:inline">/ design system</span>
           </a>
           <a href="/" className="rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink">
-            Back to atlas <span aria-hidden="true">↗</span>
+            Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} />
           </a>
         </div>
       </header>
@@ -212,7 +218,7 @@ export default function DesignSystemPage() {
               <div id="buttons">
                 <p className="mb-5 text-sm font-medium">Buttons</p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white shadow-[0_2px_8px_rgba(190,18,60,0.10)] transition hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">Get directions <span aria-hidden="true">↗</span></button>
+                  <button className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white shadow-[0_2px_8px_rgba(190,18,60,0.10)] transition hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">Get directions <Icon icon={ArrowUpRight01Icon} size={15} /></button>
                   <button className="rounded-xl bg-surface-soft px-5 py-3 text-sm font-medium text-ink transition hover:bg-ink/[0.08]">Secondary</button>
                   <button className="rounded-xl px-4 py-3 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink">Quiet action</button>
                   <button disabled className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white opacity-40">Disabled</button>
@@ -281,12 +287,12 @@ export default function DesignSystemPage() {
           <Section id="navigation" title="Navigation" note="Navigation should feel present without competing with the map.">
             <div className="flex max-w-md items-center gap-2 rounded-2xl bg-surface px-3 py-3 shadow-[0_8px_30px_rgba(38,20,28,0.035)]">
               {[
-                ["⌖", "Explore"],
-                ["♡", "Saved"],
-                ["···", "More"],
+                [<Icon icon={Compass01Icon} size={20} />, "Explore"],
+                [<Icon icon={Bookmark01Icon} size={20} />, "Saved"],
+                [<Icon icon={MoreHorizontalIcon} size={20} />, "More"],
               ].map(([icon, label]) => (
                 <button key={label} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-xl py-3 text-xs transition ${label === "Explore" ? "bg-accent-soft text-accent-strong" : "text-ink-muted hover:bg-surface-soft"}`}>
-                  <span className="text-lg leading-none">{icon}</span>
+                  <span className="leading-none">{icon}</span>
                   {label}
                 </button>
               ))}
@@ -295,9 +301,9 @@ export default function DesignSystemPage() {
 
           <Section id="feedback" title="Feedback" note="Keep messages short, human and clear about what happens next.">
             <div className="max-w-lg space-y-3">
-              <div className="flex items-center gap-3 rounded-xl bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><span>✓</span><span>Place saved</span></div>
-              <div className="flex items-center gap-3 rounded-xl bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><span>i</span><span>Showing the latest campus data stored on this device.</span></div>
-              <div className="flex items-center gap-3 rounded-xl bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><span>!</span><span>Couldn't load places. Check your connection and try again.</span></div>
+              <div className="flex items-center gap-3 rounded-xl bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
+              <div className="flex items-center gap-3 rounded-xl bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
+              <div className="flex items-center gap-3 rounded-xl bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
             </div>
           </Section>
 
@@ -322,7 +328,7 @@ export default function DesignSystemPage() {
 
           <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/[0.06] py-8 text-[11px] text-ink-muted">
             <span>Atlas design system · v1</span>
-            <a href="/" className="text-ink-secondary transition hover:text-accent">Back to atlas ↗</a>
+            <a href="/" className="text-ink-secondary transition hover:text-accent">Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} /></a>
           </footer>
         </div>
       </div>
