@@ -127,7 +127,7 @@ export default function DesignSystemPage() {
               A quieter interface for finding your way around campus. Clear type, considered spacing and just enough colour.
             </p>
             <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-ink-muted">
-              <span>Onest</span>
+              <span>Google Sans Flex</span>
               <span>Tailwind CSS v4</span>
               <span>Light and dark themes</span>
             </div>
@@ -166,7 +166,7 @@ export default function DesignSystemPage() {
             </div>
           </Section>
 
-          <Section id="typography" title="Typography" note="Onest, mostly regular and medium. Hierarchy comes from scale and spacing rather than heavy weights or all-caps labels.">
+          <Section id="typography" title="Typography" note="Google Sans Flex, mostly regular and medium. Hierarchy comes from scale and spacing rather than heavy weights or all-caps labels.">
             <div className="divide-y divide-ink/[0.06]">
               {typeStyles.map((style) => (
                 <div key={style.name} className="grid gap-3 py-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:items-center sm:gap-8">
