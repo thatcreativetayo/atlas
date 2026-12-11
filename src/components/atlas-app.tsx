@@ -15,6 +15,7 @@ import {
   Search01Icon,
   Sun01Icon,
   Tick01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { campuses, type Campus } from "@/lib/campuses";
 import { PwaRegister } from "@/components/pwa-register";
@@ -72,7 +73,7 @@ export function AtlasApp() {
           <button className="icon-button theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}>
             <Icon icon={theme === "light" ? Moon02Icon : Sun01Icon} />
           </button>
-          <button className="avatar-button" aria-label="Open account menu">T</button>
+          <button className="avatar-button" aria-label="Open account menu"><Icon icon={UserCircleIcon} size={19} /></button>
         </div>
       </header>
 
