@@ -30,7 +30,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
       style,
       center: first.location.coordinates,
       zoom: 16,
-      attributionControl: true,
+      attributionControl: { compact: true },
       cooperativeGestures: true,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");

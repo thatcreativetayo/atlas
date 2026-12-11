@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon, Compass01Icon, InformationCircleIcon, MoreHorizontalIcon, Tick01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 
@@ -80,6 +80,11 @@ export default function DesignSystemPage() {
   const [enabled, setEnabled] = useState(true);
   const [saved, setSaved] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
+  const navigationItems: { icon: ReactNode; label: string }[] = [
+    { icon: <Icon icon={Compass01Icon} size={20} />, label: "Explore" },
+    { icon: <Icon icon={Bookmark01Icon} size={20} />, label: "Saved" },
+    { icon: <Icon icon={MoreHorizontalIcon} size={20} />, label: "More" },
+  ];
 
   useEffect(() => {
     const root = document.documentElement;
@@ -295,11 +300,7 @@ export default function DesignSystemPage() {
 
           <Section id="navigation" title="Navigation" note="Navigation should feel present without competing with the map.">
             <div className="flex max-w-xs items-center gap-1 rounded-full bg-surface px-1 py-1 shadow-[0_8px_30px_rgba(38,20,28,0.010)]">
-              {[
-                [<Icon icon={Compass01Icon} size={20} />, "Explore"],
-                [<Icon icon={Bookmark01Icon} size={20} />, "Saved"],
-                [<Icon icon={MoreHorizontalIcon} size={20} />, "More"],
-              ].map(([icon, label]) => (
+              {navigationItems.map(({ icon, label }) => (
                 <button key={label} className={`flex min-w-0 flex-1 font-medium flex-col items-center gap-0.5 rounded-full py-1.5 text-xs transition ${label === "Explore" ? "bg-accent-soft text-accent-strong" : "text-ink-muted hover:bg-surface-soft"}`}>
                   <span className="leading-none">{icon}</span>
                   {label}
