@@ -77,7 +77,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
     return (
       <div className="grid h-full min-h-[420px] place-items-center bg-[var(--map-ground)] px-6 text-center">
         <div className="max-w-sm">
-          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><span className="text-xl">⌖</span></div>
+          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-surface text-accent"><HugeiconsIcon icon={Compass01Icon} size={23} /></div>
           <p className="text-sm font-medium">Campus map is being prepared</p>
           <p className="mt-2 text-xs leading-5 text-ink-muted">Verified campus places will appear here when the dataset is published.</p>
         </div>

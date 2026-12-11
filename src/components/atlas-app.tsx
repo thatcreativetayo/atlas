@@ -77,6 +77,7 @@ export function AtlasApp() {
   const [snapshot, setSnapshot] = useState<CampusSnapshot | null>(null);
   const [snapshotStatus, setSnapshotStatus] = useState<"loading" | "current" | "offline" | "empty">("loading");
   const [savedPlaces, setSavedPlaces] = useState<string[]>([]);
+  const [savedPlaceRecords, setSavedPlaceRecords] = useState<AtlasPlace[]>([]);
   const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
@@ -131,6 +132,22 @@ export function AtlasApp() {
   }, [savedPlaces]);
 
   useEffect(() => {
+    let cancelled = false;
+    async function loadSavedPlaceRecords() {
+      const slugs = [...new Set(savedPlaces.map((key) => key.split("/")[0]).filter((value): value is string => Boolean(value)))];
+      const snapshots = await Promise.all(slugs.map(async (slug) => {
+        try { return await readCampusSnapshot(slug); } catch { return null; }
+      }));
+      if (!cancelled) {
+        const records = snapshots.flatMap((item) => item?.places ?? []);
+        setSavedPlaceRecords(records.filter((place) => savedPlaces.includes(`${place.campusSlug}/${place.slug}`)));
+      }
+    }
+    void loadSavedPlaceRecords();
+    return () => { cancelled = true; };
+  }, [savedPlaces]);
+
+  useEffect(() => {
     const controller = new AbortController();
     setSnapshotStatus("loading");
     async function loadSnapshot() {
@@ -177,6 +194,9 @@ export function AtlasApp() {
   const normalizedQuery = query.trim().toLowerCase();
   const matchingCampuses = normalizedQuery.length < 2 ? [] : campuses.filter((item) => (item.name + " " + item.shortName + " " + item.aliases.join(" ")).toLowerCase().includes(normalizedQuery));
   const campusPlaces = snapshot?.places ?? [];
+  const mapPlaces = selectedPlace && !campusPlaces.some((place) => place.slug === selectedPlace.slug)
+    ? [...campusPlaces, selectedPlace]
+    : campusPlaces;
 
   const savedCampusRecords = campuses.filter((item) => savedCampuses.includes(item.slug));
   const isCampusSaved = savedCampuses.includes(campus.slug);
@@ -325,7 +345,7 @@ export function AtlasApp() {
                   } as CSSProperties}
                 >
                   <div className="relative min-h-[470px] overflow-hidden rounded-[26px] bg-[var(--map-ground)] sm:min-h-[560px]">
-                    <div className="absolute inset-0 z-0"><CampusMap places={campusPlaces} selectedPlace={selectedPlace} theme={theme} onSelect={selectPlace} /></div>
+                    <div className="absolute inset-0 z-0"><CampusMap places={mapPlaces} selectedPlace={selectedPlace} theme={theme} onSelect={selectPlace} /></div>
                     <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(var(--map-line) 1px, transparent 1px), linear-gradient(90deg, var(--map-line) 1px, transparent 1px)", backgroundSize: "64px 64px", maskImage: "radial-gradient(ellipse at center, black 10%, transparent 76%)" }} />
                     <div className="pointer-events-none absolute left-1/2 top-1/2 size-[430px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
                     <div className="pointer-events-none absolute left-1/2 top-1/2 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/10" />
@@ -347,7 +367,7 @@ export function AtlasApp() {
                               <button
                                 type="button"
                                 key={item.slug}
-                                onClick={() => { setCampus(item); setCampusMenuOpen(false); setQuery(""); }}
+                                onClick={() => { setCampus(item); setCampusMenuOpen(false); setQuery(""); setSelectedPlace(null); }}
                                 className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition hover:bg-surface-soft"
                               >
                                 <span><span className="block text-sm font-medium">{item.shortName}</span><span className="mt-0.5 block text-xs text-ink-muted">{item.name}</span></span>
@@ -361,7 +381,7 @@ export function AtlasApp() {
                         <Icon icon={Location01Icon} size={19} />
                       </button>
                     </div>
-                    {!campusPlaces.length && <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
+                    {!mapPlaces.length && <div className="absolute inset-0 z-[1] grid place-items-center px-6 pt-16 text-center">
                       <div className="max-w-[390px]">
                         <div className="mx-auto mb-5 grid size-14 place-items-center rounded-[19px] bg-surface text-accent shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
                           <Icon icon={Location01Icon} size={25} />
@@ -403,7 +423,7 @@ export function AtlasApp() {
                         </button>
                       ))}
                       {matchingCampuses.length ? matchingCampuses.map((item) => (
-                        <button type="button" key={item.slug} onClick={() => { setCampus(item); setQuery(""); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-soft">
+                        <button type="button" key={item.slug} onClick={() => { setCampus(item); setQuery(""); setSelectedPlace(null); }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-soft">
                           <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} size={17} /></span>
                           <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{item.name}</span><span className="block text-xs text-ink-muted">Campus · Map data being verified</span></span>
                           <Icon icon={ArrowUpRight01Icon} size={16} />
@@ -467,8 +487,7 @@ export function AtlasApp() {
               {savedCampusRecords.length || savedPlaces.length ? (
                 <div className="mt-8 grid gap-3 sm:grid-cols-2">
                   {savedPlaces.map((key) => {
-                    const [campusSlug, placeSlug] = key.split("/");
-                    const place = (snapshot?.places ?? []).find((item) => item.campusSlug === campusSlug && item.slug === placeSlug);
+                    const place = savedPlaceRecords.find((item) => `${item.campusSlug}/${item.slug}` === key);
                     if (!place) return null;
                     return <SpotlightCard key={key} theme={theme} intensity={0.1} spotlightColor={theme === "dark" ? "#FB7185" : "#E11D48"} className="!rounded-2xl !p-4" style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--border)", "--spotlight-card-shadow": "none" } as CSSProperties}><div className="relative z-[2] flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent"><Icon icon={Location01Icon} /></span><div className="min-w-0 flex-1"><p className="text-sm font-medium">{place.name}</p><p className="mt-1 text-xs text-ink-muted">{place.category}</p></div><button type="button" onClick={() => toggleSavedPlace(place)} aria-label="Remove saved place" className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-soft"><Icon icon={Cancel01Icon} size={16} /></button></div></SpotlightCard>;
                   })}
