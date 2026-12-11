@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon, Compass01Icon, InformationCircleIcon, MoreHorizontalIcon, Tick01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 
@@ -9,14 +9,14 @@ function Icon({ icon, size = 18 }: { icon: typeof Compass01Icon; size?: number }
 }
 
 const colors = [
-  { name: "canvas", value: "#FAF8F9", token: "bg-canvas" },
-  { name: "surface", value: "#FFFFFF", token: "bg-surface" },
-  { name: "soft surface", value: "#F4EFF1", token: "bg-surface-soft" },
-  { name: "ink", value: "#21191E", token: "text-ink" },
-  { name: "secondary ink", value: "#62565D", token: "text-ink-secondary" },
-  { name: "muted ink", value: "#81747B", token: "text-ink-muted" },
-  { name: "atlas rose", value: "#E11D48", token: "bg-accent" },
-  { name: "rose tint", value: "#FFF1F2", token: "bg-accent-soft" },
+  { name: "canvas", light: "#FAF8F9", dark: "#0D0B10", token: "bg-canvas" },
+  { name: "surface", light: "#FFFFFF", dark: "#151219", token: "bg-surface" },
+  { name: "soft surface", light: "#F3F1F2", dark: "#1D1922", token: "bg-surface-soft" },
+  { name: "ink", light: "#21191E", dark: "#F8F5F7", token: "text-ink" },
+  { name: "secondary ink", light: "#62565D", dark: "#B7AEB8", token: "text-ink-secondary" },
+  { name: "muted ink", light: "#81747B", dark: "#8A818D", token: "text-ink-muted" },
+  { name: "atlas rose", light: "#E11D48", dark: "#FB7185", token: "bg-accent" },
+  { name: "rose tint", light: "#FFF1F2", dark: "#321923", token: "bg-accent-soft" },
 ];
 
 const typeStyles = [
@@ -60,7 +60,7 @@ function Section({
   );
 }
 
-function Swatch({ name, value, token }: (typeof colors)[number]) {
+function Swatch({ name, value, token }: { name: string; value: string; token: string }) {
   return (
     <div className="group min-w-0">
       <div
@@ -79,6 +79,14 @@ export default function DesignSystemPage() {
   const [selectedFilter, setSelectedFilter] = useState("All places");
   const [enabled, setEnabled] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    return () => root.removeAttribute("data-theme");
+  }, [darkMode]);
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
@@ -87,9 +95,24 @@ export default function DesignSystemPage() {
           <a href="/" className="flex items-center gap-2.5 text-ink no-underline">
             <span className="text-[17px] font-semibold tracking-[-0.06em]">atlas</span>
           </a>
-          <a href="/" className="rounded-full px-4 py-2.5 text-xs text-ink-secondary flex items-center gap-1 justify-center transition-colors bg-black/5 hover:text-ink">
-            Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} />
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={darkMode}
+              aria-label="Toggle dark mode preview"
+              onClick={() => setDarkMode((value) => !value)}
+              className="flex items-center gap-2.5 rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span>{darkMode ? "Dark mode" : "Light mode"}</span>
+              <span className={`relative h-5 w-9 rounded-full transition-colors ${darkMode ? "bg-accent" : "bg-ink-muted/30"}`}>
+                <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform ${darkMode ? "translate-x-4" : "translate-x-0.5"}`} />
+              </span>
+            </button>
+            <a href="/" className="rounded-full px-4 py-2.5 text-xs text-ink-secondary flex items-center gap-1 justify-center transition-colors bg-surface-soft hover:text-ink">
+              Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -145,15 +168,13 @@ export default function DesignSystemPage() {
 
           <Section id="colour" title="Colour" note="Warm neutrals form the canvas. Rose marks the important moments; semantic colours are reserved for feedback.">
             <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-6">
-              {colors.map((color) => <Swatch key={color.name} {...color} />)}
+              {colors.map((color) => <Swatch key={color.name} name={color.name} value={darkMode ? color.dark : color.light} token={color.token} />)}
             </div>
             <div className="mt-12 flex flex-wrap gap-3">
-              {[
-                ["Success", "#E9F5ED", "#176B43"],
-                ["Warning", "#FFF4DF", "#87520B"],
-                ["Error", "#FCEBED", "#A51D32"],
-                ["Info", "#EAF1FA", "#245E9B"],
-              ].map(([label, background, foreground]) => (
+              {(darkMode
+                ? [["Success", "#173326", "#8BE0B1"], ["Warning", "#382B17", "#F3C879"], ["Error", "#3B2028", "#F3A0AE"], ["Info", "#1C2C40", "#9FC7F5"]]
+                : [["Success", "#E9F5ED", "#176B43"], ["Warning", "#FFF4DF", "#87520B"], ["Error", "#FCEBED", "#A51D32"], ["Info", "#EAF1FA", "#245E9B"]]
+              ).map(([label, background, foreground]) => (
                 <span key={label} style={{ backgroundColor: background, color: foreground }} className="rounded-full px-4 py-2.5 text-xs font-medium">
                   {label}
                 </span>
@@ -290,17 +311,17 @@ export default function DesignSystemPage() {
 
           <Section id="feedback" title="Feedback" note="Keep messages short, human and clear about what happens next.">
             <div className="max-w-lg space-y-3">
-              <div className="flex items-center gap-3 rounded-full bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
-              <div className="flex items-center gap-3 rounded-full bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
-              <div className="flex items-center gap-3 rounded-full bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
+              <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#173326" : "#E9F5ED", color: darkMode ? "#8BE0B1" : "#176B43" }}><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
+              <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#382B17" : "#FFF4DF", color: darkMode ? "#F3C879" : "#87520B" }}><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
+              <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#3B2028" : "#FCEBED", color: darkMode ? "#F3A0AE" : "#A51D32" }}><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
             </div>
           </Section>
 
           <Section id="places" title="Place preview" note="The place name and useful details come first.">
             <article className="max-w-md overflow-hidden rounded-3xl bg-surface shadow-[0_8px_30px_rgba(38,20,28,0.010)]">
-              <div className="flex h-36 items-end justify-between bg-gradient-to-br from-[#F7E8EC] to-[#F8F4F4] p-5">
+              <div className={`flex h-36 items-end justify-between p-5 ${darkMode ? "bg-gradient-to-br from-[#30202B] to-[#1D1922]" : "bg-gradient-to-br from-[#F7E8EC] to-[#F8F4F4]"}`}>
                 <span className="text-4xl font-medium tracking-[-0.07em] text-accent/80">UJ</span>
-                <span className="rounded-full bg-white/70 px-3 py-1.5 text-[11px] text-ink-secondary backdrop-blur">Academic</span>
+                <span className="rounded-full bg-surface/80 px-3 py-1.5 text-[11px] text-ink-secondary backdrop-blur">Academic</span>
               </div>
               <div className="p-5">
                 <h3 className="text-base font-medium tracking-[-0.025em]">Faculty of Natural Sciences</h3>
