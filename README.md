@@ -2,81 +2,56 @@
 
 **Find your way around the University of Jos.**
 
-Atlas is a mobile-first campus discovery and pedestrian navigation experience for the University of Jos. It brings campus places, searchable directories, walking directions, saved destinations, community corrections and carefully controlled location sharing into one app-like web experience.
+Atlas is a mobile-first campus discovery and pedestrian navigation PWA for UniJos. It is designed around four campuses: Naraguta, Bauchi Road, Township (Gangare), and Lamingo.
 
-> Product preparation repository. Application implementation is intentionally not included in this initial documentation commit.
+## Stack
 
-## Product direction
+- Next.js App Router + TypeScript
+- Tailwind CSS v4
+- MongoDB (server-side integration)
+- MapLibre GL JS (map renderer; provider configuration required)
+- Onest typography
+- Hugeicons
+- PWA manifest and service worker
 
-- **Name:** Atlas
-- **Experience:** map-first, mobile-first, installable PWA
-- **Coverage:** Naraguta, Bauchi Road, Township (Gangare), and Lamingo campuses
-- **Stack direction:** Next.js App Router, TypeScript, Tailwind CSS, MongoDB
-- **Map renderer:** MapLibre GL JS (provider/style to be selected after evaluation)
-- **Typography:** Onest
-- **Icons:** Hugeicons
-- **Theme:** dark and light, with a restrained rose accent
-- **Offline:** periodic local snapshots of campus data; offline basemap tiles are a separate provider/licensing/technical decision
+## Getting started
 
-## What Atlas should make easy
+1. Install Node.js 22 or newer.
+2. Copy `.env.example` to `.env.local`.
+3. Install dependencies with your package manager.
+4. Run `npm run dev`.
+5. Open `http://localhost:3000`.
 
-1. Open Atlas and understand where you are.
-2. Search using a building name, department, nickname, category or plain-language query.
-3. See the destination on the map and understand what it is.
-4. Get a verified walking route with distance and a clearly qualified ETA.
-5. Save places and access useful campus information with weak or no connectivity.
-6. Suggest corrections and report incorrect places or blocked paths.
-7. Share a live location only with explicit consent and clear expiry/revocation controls.
+Environment variables are documented in `.env.example`. No credentials should be committed.
 
-## Read the source of truth
+## Current implementation status
 
-| Document | Purpose |
-|---|---|
-| [Product research](docs/PRODUCT-RESEARCH.md) | Competitors, existing mapping work, user problems and research gaps |
-| [PRD](docs/PRD.md) | Product scope, requirements and success measures |
-| [UX specification](docs/UX-SPEC.md) | Navigation, screen behaviour, journeys and edge cases |
-| [Design system](docs/DESIGN-SYSTEM.md) | Onest, Hugeicons, rose palette, themes and component rules |
-| [Technical architecture](docs/TECHNICAL-ARCHITECTURE.md) | Next.js, MongoDB, maps, routing, PWA and security |
-| [Campus data strategy](docs/DATA-STRATEGY.md) | Data sources, provenance, reuse and verification |
-| [Risk register](docs/RISK-REGISTER.md) | Product, technical, legal and operational loopholes |
-| [Roadmap](docs/ROADMAP.md) | Recommended implementation sequence |
-| [Decision log](docs/DECISIONS.md) | Confirmed choices and unresolved decisions |
+- [x] Next.js App Router foundation
+- [x] Mobile-first Atlas application shell
+- [x] Light and dark themes
+- [x] Onest typography and Hugeicons integration
+- [x] Four-campus selector and campus taxonomy endpoint
+- [x] Search interaction for known campus records
+- [x] PWA manifest and conservative app-shell service worker
+- [ ] Verified campus place dataset and map coordinates
+- [ ] Configured map style/tile provider
+- [ ] Searchable places and place detail records
+- [ ] Pedestrian graph and verified routing
+- [ ] MongoDB persistence and moderation
+- [ ] Versioned IndexedDB campus snapshots
+- [ ] Authentication and saved-place sync
+- [ ] Privacy-preserving location sharing
+- [ ] Grounded AI assistant
+- [ ] Automated and device-level test coverage
 
-## Core product principles
+## Data integrity
 
-- **Find first, explain second.** Search and directions should be immediately discoverable.
-- **Map is the home, not the whole product.** A list/search alternative is essential for accessibility, weak GPS and low-end devices.
-- **Never fake certainty.** Show whether a place or path is verified, approximate, outdated or community-submitted.
-- **Offline is a feature, not a marketing claim.** Show what is available offline and when it was last refreshed.
-- **Privacy by default.** Do not expose a person's live location publicly or retain location history without a clear need and consent.
-- **Fast on real phones.** Prioritize low data use, responsive interactions and graceful failure on unstable networks.
-- **Reuse responsibly.** Existing maps are valuable starting points, but data reuse must respect licensing and owner permissions.
+The four campus names are the confirmed product taxonomy. This repository does not yet contain verified campus coordinates, building locations, entrances, pedestrian paths, photographs, opening hours or service information. The UI intentionally does not fabricate them.
 
-## Current status
+MapLibre is a renderer, not a routing engine. MongoDB geospatial indexes are not pedestrian routing. Routing will only be enabled once verified pedestrian network data and a suitable routing strategy exist.
 
-- [x] Product name and broad direction established
-- [x] Four-campus coverage confirmed as the product ambition
-- [x] Mobile-first, map-first approach established
-- [x] Preferred stack and visual foundations recorded
-- [x] Initial competitor and data-source research documented
-- [ ] Verify and obtain reusable campus datasets
-- [ ] Conduct student/staff usability interviews and field validation
-- [ ] Select map style/tile provider and routing engine
-- [ ] Validate offline behaviour on target mobile browsers
-- [ ] Build and test the application
+Offline app-shell caching is separate from campus-data snapshots and map tiles. No public tile server is used for bulk offline downloads.
 
-## Important research links
+## Source of truth
 
-- [University of Jos](https://unijos.edu.ng/)
-- [UniGuide UniJos map](https://uniguideng.com/campus/unijos)
-- [UniGuide acknowledgements](https://uniguideng.com/aboutus)
-- [UniMaps UniJos map](https://unimaps.com.ng/campuses/unijos-jos)
-- [OpenStreetMap copyright and licence](https://www.openstreetmap.org/copyright)
-- [Next.js PWA guide](https://nextjs.org/docs/app/guides/progressive-web-apps)
-- [MongoDB geospatial queries](https://www.mongodb.com/docs/manual/geospatial-queries/)
-- [Hugeicons React docs](https://hugeicons.com/docs/integrations/react/overview)
-- [Onest font source](https://github.com/simpals/onest)
-
-## Working agreement
-
-Codex should read [AGENTS.md](AGENTS.md) before making changes. Implement one roadmap task at a time, show the result, run checks, and wait for review before moving to the next major phase.
+Read `AGENTS.md` and the documents in `docs/` before making product or architecture changes.
