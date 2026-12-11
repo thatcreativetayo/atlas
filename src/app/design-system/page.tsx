@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Bookmark01Icon, Compass01Icon, InformationCircleIcon, MoreHorizontalIcon, Tick01Icon, Alert02Icon } from "@hugeicons/core-free-icons";
 
@@ -96,9 +97,9 @@ export default function DesignSystemPage() {
     <main className="min-h-screen bg-canvas text-ink">
       <header className="sticky top-0 z-30 bg-black/3 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <a href="/" className="flex items-center gap-2.5 text-ink no-underline">
+          <Link href="/" className="flex items-center gap-2.5 text-ink no-underline">
             <span className="text-[17px] font-semibold tracking-[-0.06em]">atlas</span>
-          </a>
+          </Link>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -113,9 +114,9 @@ export default function DesignSystemPage() {
                 <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform ${darkMode ? "translate-x-4" : "translate-x-0.5"}`} />
               </span>
             </button>
-            <a href="/" className="rounded-full px-4 py-2.5 text-xs text-ink-secondary flex items-center gap-1 justify-center transition-colors bg-surface-soft hover:text-ink">
+            <Link href="/" className="rounded-full px-4 py-2.5 text-xs text-ink-secondary flex items-center gap-1 justify-center transition-colors bg-surface-soft hover:text-ink">
               Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} />
-            </a>
+            </Link>
           </div>
         </div>
       </header>
@@ -140,7 +141,7 @@ export default function DesignSystemPage() {
               className="shrink-0 rounded-full px-4 py-2.5 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink lg:block lg:rounded-full"
             >
               {label}
-            </a>
+            </Link>
           ))}
         </aside>
 
@@ -313,7 +314,7 @@ export default function DesignSystemPage() {
             <div className="max-w-lg space-y-3">
               <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#173326" : "#E9F5ED", color: darkMode ? "#8BE0B1" : "#176B43" }}><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
               <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#382B17" : "#FFF4DF", color: darkMode ? "#F3C879" : "#87520B" }}><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
-              <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#3B2028" : "#FCEBED", color: darkMode ? "#F3A0AE" : "#A51D32" }}><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
+              <div className="flex items-center gap-3 rounded-full px-4 py-3 text-xs" style={{ backgroundColor: darkMode ? "#3B2028" : "#FCEBED", color: darkMode ? "#F3A0AE" : "#A51D32" }}><Icon icon={Alert02Icon} size={17} /><span>Couldn&apos;t load places. Check your connection and try again.</span></div>
             </div>
           </Section>
 
@@ -336,7 +337,7 @@ export default function DesignSystemPage() {
           </Section>
 
           <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/[0.06] py-8 text-[11px] text-ink-muted">
-            <a href="/" className="text-ink-secondary flex items-center gap-1 transition hover:text-accent">Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} /></a>
+            <Link href="/" className="text-ink-secondary flex items-center gap-1 transition hover:text-accent">Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} /></Link>
           </footer>
         </div>
       </div>

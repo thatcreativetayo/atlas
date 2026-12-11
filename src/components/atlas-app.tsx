@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -35,16 +36,16 @@ function Icon({ icon, size = 20 }: { icon: typeof Search01Icon; size?: number })
 
 function Brand() {
   return (
-    <a href="/" aria-label="Atlas home" className="flex items-center gap-2.5 text-ink no-underline">
+    <Link href="/" aria-label="Atlas home" className="flex items-center gap-2.5 text-ink no-underline">
       <span className="grid size-8 place-items-center rounded-[11px] bg-accent text-white">
         <Icon icon={Compass01Icon} size={19} />
       </span>
       <span className="text-[21px] font-semibold tracking-[-0.07em]">atlas</span>
-    </a>
+    </Link>
   );
 }
 
-function NavButton({ active, label, icon, onClick }: { active: boolean; label: string; icon: any; onClick: () => void }) {
+function NavButton({ active, label, icon, onClick }: { active: boolean; label: string; icon: typeof Search01Icon; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -85,9 +86,11 @@ export function AtlasApp() {
     const storedCampus = window.localStorage.getItem("atlas-campus");
     const storedSaved = window.localStorage.getItem("atlas-saved-campuses");
     const storedPlaces = window.localStorage.getItem("atlas-saved-places");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (storedTheme === "light" || storedTheme === "dark") setTheme(storedTheme);
     if (storedCampus) {
       const match = campuses.find((item) => item.slug === storedCampus);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (match) setCampus(match);
     }
     if (storedPlaces) {
@@ -149,7 +152,6 @@ export function AtlasApp() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setSnapshotStatus("loading");
     async function loadSnapshot() {
       try {
         if (apiConfigured() && navigator.onLine) {
@@ -172,7 +174,7 @@ export function AtlasApp() {
   }, [campus.slug, online]);
 
   useEffect(() => {
-    if (query.trim().length < 2 || !apiConfigured() || !online) { setPlaceResults([]); return; }
+    if (query.trim().length < 2 || !apiConfigured() || !online) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
@@ -262,7 +264,7 @@ export function AtlasApp() {
   return (
     <main className="min-h-dvh bg-canvas text-ink">
       <PwaRegister />
-      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} onExplore={() => setTab("explore")} onSaved={() => setTab("saved")} onSettings={() => setTab("more")} />
+      {commandOpen ? <CommandPalette open={true} onClose={() => setCommandOpen(false)} onExplore={() => setTab("explore")} onSaved={() => setTab("saved")} onSettings={() => setTab("more")} /> : null}
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-surface/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Brand />
@@ -391,7 +393,7 @@ export function AtlasApp() {
                           </div>
                           <p className="text-xs text-ink-muted">Campus map</p>
                           <h2 className="mt-3 text-3xl font-medium tracking-[-0.06em] sm:text-4xl">A clearer way around <span className="text-accent">{campus.shortName}.</span></h2>
-                          <p className="mx-auto mt-3 max-w-[340px] text-sm leading-6 text-ink-secondary">We're validating building locations, entrances and walkable paths before publishing directions.</p>
+                          <p className="mx-auto mt-3 max-w-[340px] text-sm leading-6 text-ink-secondary">We&apos;re validating building locations, entrances and walkable paths before publishing directions.</p>
                           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 text-xs text-ink-secondary">
                             <span className="size-1.5 rounded-full bg-amber-400" />
                             Map data being verified
@@ -414,7 +416,7 @@ export function AtlasApp() {
                     ) : null}
                     <div className="absolute bottom-4 left-4 z-10 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-surface/90 px-3 py-2 text-[11px] text-ink-muted backdrop-blur sm:bottom-5 sm:left-5">
                       <Icon icon={InformationCircleIcon} size={14} />
-                      <span>{snapshotStatus === "current" ? "Campus data is current" : snapshotStatus === "offline" ? "Showing saved campus data" : snapshotStatus === "loading" ? "Checking campus data…" : locationStatus}</span>
+                      <span>{snapshot?.campusSlug !== campus.slug ? "Checking campus data…" : snapshotStatus === "current" ? "Campus data is current" : snapshotStatus === "offline" ? "Showing saved campus data" : locationStatus}</span>
                     </div>
                   </div>
                 </SpotlightCard>
@@ -425,8 +427,8 @@ export function AtlasApp() {
                   <label htmlFor="atlas-search" className="mb-2 block text-sm font-medium">Search Atlas</label>
                   <div className="flex h-13 items-center gap-3 rounded-2xl bg-surface px-4 ring-1 ring-[var(--border)] transition focus-within:ring-2 focus-within:ring-accent/60">
                     <Icon icon={Search01Icon} size={19} />
-                    <input id="atlas-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search a campus…" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted" />
-                    {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="text-ink-muted hover:text-ink"><Icon icon={Cancel01Icon} size={16} /></button>}
+                    <input id="atlas-search" value={query} onChange={(event) => { setQuery(event.target.value); setPlaceResults([]); }} placeholder="Search a place, faculty or department…" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted" />
+                    {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setPlaceResults([]); }} className="text-ink-muted hover:text-ink"><Icon icon={Cancel01Icon} size={16} /></button>}
                   </div>
                   {query && (
                     <div className="mt-3 rounded-2xl bg-surface p-2">

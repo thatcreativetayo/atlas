@@ -18,13 +18,10 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
-  const selectedRef = useRef(selectedPlace);
-  selectedRef.current = selectedPlace;
-
   useEffect(() => {
     const style = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
     if (!containerRef.current || !style || !places.length) return;
-    const first = selectedRef.current ?? places[0]!;
+    const first = places[0]!;
     const map = new maplibregl.Map({
       container: containerRef.current,
       style,
@@ -41,7 +38,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect }: Props) {
       map.remove();
       mapRef.current = null;
     };
-  }, [places.length]);
+  }, [places]);
 
   useEffect(() => {
     const map = mapRef.current;

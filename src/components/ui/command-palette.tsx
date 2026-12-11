@@ -19,7 +19,7 @@ export function CommandPalette({ open, onClose, onExplore, onSaved, onSettings }
   ], [onExplore, onSaved, onSettings]);
   const filtered = useMemo(() => commands.filter((item) => `${item.label} ${item.description}`.toLowerCase().includes(query.toLowerCase())), [commands, query]);
   useEffect(() => {
-    if (!open) { setQuery(""); setActive(0); return; }
+    if (!open) return;
     const id = window.setTimeout(() => inputRef.current?.focus(), 30);
     return () => window.clearTimeout(id);
   }, [open]);
