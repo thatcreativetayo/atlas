@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, ArrowUpDownIcon, FootstepsIcon, Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowUpDownIcon, Location01Icon, Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 import { campuses } from "@/lib/campuses";
 import { getWalkingRoute, searchPlaces, type AtlasPlace, type WalkingRoute } from "@/lib/api";
 import { CampusMap } from "@/components/map/campus-map";
@@ -71,7 +71,7 @@ export function DirectionsApp() {
           </div>
           <button type="button" onClick={() => void findRoute()} disabled={busy || !fromPlace || !toPlace} className="mt-5 w-full rounded-full bg-accent px-5 py-3.5 text-sm font-medium text-white disabled:opacity-50">{busy ? "Finding a verified route…" : "Find walking route"}</button>
           {error && <p role="alert" className="mt-4 rounded-xl bg-rose-500/10 p-3 text-xs leading-5 text-rose-400">{error}</p>}
-          {route && <div className="mt-5 rounded-2xl bg-surface p-5 ring-1 ring-[var(--border)]"><div className="flex items-center gap-2 text-accent"><HugeiconsIcon icon={FootstepsIcon} size={18} /><span className="text-xs font-medium">Verified walking route</span></div><div className="mt-4 flex gap-6"><div><p className="text-2xl font-medium tracking-[-.06em]">{route.estimatedWalkingMinutes} min</p><p className="mt-1 text-[11px] text-ink-muted">Estimated walk</p></div><div><p className="text-2xl font-medium tracking-[-.06em]">{route.distanceMeters} m</p><p className="mt-1 text-[11px] text-ink-muted">Path distance</p></div></div><p className="mt-4 text-xs leading-5 text-ink-muted">{route.edgeIds.length} verified path segments. {route.confidence}.</p></div>}
+          {route && <div className="mt-5 rounded-2xl bg-surface p-5 ring-1 ring-[var(--border)]"><div className="flex items-center gap-2 text-accent"><HugeiconsIcon icon={Location01Icon} size={18} /><span className="text-xs font-medium">Verified walking route</span></div><div className="mt-4 flex gap-6"><div><p className="text-2xl font-medium tracking-[-.06em]">{route.estimatedWalkingMinutes} min</p><p className="mt-1 text-[11px] text-ink-muted">Estimated walk</p></div><div><p className="text-2xl font-medium tracking-[-.06em]">{route.distanceMeters} m</p><p className="mt-1 text-[11px] text-ink-muted">Path distance</p></div></div><p className="mt-4 text-xs leading-5 text-ink-muted">{route.edgeIds.length} verified path segments. {route.confidence}.</p></div>}
           {!route && <p className="mt-5 text-xs leading-5 text-ink-muted">If a route is unavailable, Atlas will not substitute a guessed path. A verified entrance connection and open pedestrian graph are required.</p>}
         </section>
         <section className="min-h-[440px] overflow-hidden rounded-[24px] bg-surface ring-1 ring-[var(--border)]"><CampusMap places={places} selectedPlace={toPlace} theme="dark" onSelect={(place) => { if (place.slug === fromPlace?.slug) return; setToPlace(place); setToQuery(place.name); }} routeGeometry={route?.geometry ?? null} /></section>

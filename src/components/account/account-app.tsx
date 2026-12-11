@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, CheckmarkCircle02Icon, Mail01Icon, ShieldCheckIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, CheckmarkCircle02Icon, Mail01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { fetchCurrentUser, requestSignInCode, signOut, verifySignInCode } from "@/lib/api";
 
 type User = { id: string; email: string; createdAt: string };
@@ -41,7 +41,7 @@ export function AccountApp() {
       <div className="mx-auto max-w-[520px]">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-ink-secondary hover:text-ink"><HugeiconsIcon icon={ArrowLeft01Icon} size={17} /> Back to Atlas</Link>
         <div className="mt-10 rounded-[28px] bg-surface p-6 ring-1 ring-[var(--border)] sm:p-8">
-          <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent"><HugeiconsIcon icon={ShieldCheckIcon} size={23} /></span>
+          <span className="grid size-12 place-items-center rounded-2xl bg-accent-soft text-accent"><HugeiconsIcon icon={InformationCircleIcon} size={23} /></span>
           <h1 className="mt-6 text-3xl font-medium tracking-[-.06em]">Your Atlas account</h1>
           <p className="mt-2 text-sm leading-6 text-ink-secondary">Sign in with an email code. No password to remember.</p>
           {user ? (

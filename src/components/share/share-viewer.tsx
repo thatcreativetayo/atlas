@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, Location01Icon, ShieldCheckIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Location01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { acceptLocationShare, fetchSharedLocation } from "@/lib/api";
 
 export function ShareViewer({ token }: { token: string }) {
@@ -59,7 +59,7 @@ export function ShareViewer({ token }: { token: string }) {
           )}
           {state === "expired" && <p role="alert" className="mt-8 text-sm text-rose-400">{error || "This link has expired or was revoked."}</p>}
           {error && state !== "expired" && <p role="alert" className="mt-3 text-xs text-rose-400">{error}</p>}
-          <div className="mt-8 flex items-start gap-3 rounded-2xl bg-surface-soft p-4 text-xs leading-5 text-ink-muted"><HugeiconsIcon icon={ShieldCheckIcon} size={17} className="mt-0.5 shrink-0" /> Only the latest location is shown. The owner can stop sharing at any time, and the link expires automatically.</div>
+          <div className="mt-8 flex items-start gap-3 rounded-2xl bg-surface-soft p-4 text-xs leading-5 text-ink-muted"><HugeiconsIcon icon={InformationCircleIcon} size={17} className="mt-0.5 shrink-0" /> Only the latest location is shown. The owner can stop sharing at any time, and the link expires automatically.</div>
         </div>
       </div>
     </main>

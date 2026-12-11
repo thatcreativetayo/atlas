@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, Copy01Icon, Location01Icon, ShieldCheckIcon, StopCircleIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Copy01Icon, Location01Icon, InformationCircleIcon, StopCircleIcon } from "@hugeicons/core-free-icons";
 import { createLocationShare, fetchCurrentUser, fetchMyShares, revokeLocationShare, updateSharedLocation, type ShareSession } from "@/lib/api";
 
 export function SharingApp() {
@@ -75,7 +75,7 @@ export function SharingApp() {
         {!signedIn ? <div className="mt-8 rounded-2xl bg-surface p-6"><p className="text-sm">Sign in to create and manage location links.</p><Link href="/account" className="mt-4 inline-flex rounded-full bg-accent px-5 py-3 text-sm font-medium text-white">Sign in</Link></div> : (
           <>
             <div className="mt-8 rounded-[24px] bg-surface p-5 ring-1 ring-[var(--border)] sm:p-7">
-              <div className="flex items-center gap-3"><HugeiconsIcon icon={ShieldCheckIcon} size={20} className="text-accent" /><h2 className="text-lg font-medium">Create a private link</h2></div>
+              <div className="flex items-center gap-3"><HugeiconsIcon icon={InformationCircleIcon} size={20} className="text-accent" /><h2 className="text-lg font-medium">Create a private link</h2></div>
               <label htmlFor="share-expiry" className="mt-5 block text-xs text-ink-secondary">Link expires after</label>
               <select id="share-expiry" value={expiry} onChange={(event) => setExpiry(Number(event.target.value) as 1 | 8 | 24)} className="mt-2 h-11 w-full rounded-xl bg-surface-soft px-3 text-sm outline-none sm:max-w-[240px]"><option value={1}>1 hour</option><option value={8}>8 hours</option><option value={24}>24 hours</option></select>
               <button type="button" onClick={() => void create()} className="mt-5 rounded-full bg-accent px-5 py-3 text-sm font-medium text-white">Create share link</button>

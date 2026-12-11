@@ -102,7 +102,7 @@ export async function acceptLocationShare(token: string) {
   return request<{ accepted: boolean }>(`/v1/shares/${encodeURIComponent(token)}/accept`, { method: "POST" });
 }
 export async function fetchSharedLocation(token: string) {
-  return request<{ location: { latitude: number; longitude: number; accuracyMeters: number | null } | null; lastUpdatedAt: string | null; expiresAt: string }>(`/v1/shares/${encodeURIComponent(token)}`);
+  return request<{ accepted: boolean; location: { latitude: number; longitude: number; accuracyMeters: number | null } | null; lastUpdatedAt: string | null; expiresAt: string }>(`/v1/shares/${encodeURIComponent(token)}`);
 }
 export async function sendAssistantMessage(input: {
   campusSlug: string;
