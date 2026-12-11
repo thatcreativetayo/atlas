@@ -11,9 +11,9 @@ import { CampusMap } from "@/components/map/campus-map";
 
 export function DirectionsApp() {
   const params = useSearchParams();
-  const [campusSlug, setCampusSlug] = useState(campuses[0].slug);
+  const [campusSlug, setCampusSlug] = useState(() => { const value = params.get("campus"); return campuses.some((item) => item.slug === value) ? value! : campuses[0].slug; });
   const [fromQuery, setFromQuery] = useState("");
-  const [toQuery, setToQuery] = useState("");
+  const [toQuery, setToQuery] = useState(() => params.get("to")?.replaceAll("-", " ") ?? "");
   const [fromPlace, setFromPlace] = useState<AtlasPlace | null>(null);
   const [toPlace, setToPlace] = useState<AtlasPlace | null>(null);
   const [fromResults, setFromResults] = useState<AtlasPlace[]>([]);
@@ -23,21 +23,14 @@ export function DirectionsApp() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const campus = params.get("campus");
-    const to = params.get("to");
-    if (campus && campuses.some((item) => item.slug === campus)) setCampusSlug(campus);
-    if (to) setToQuery(to.replaceAll("-", " "));
-  }, [params]);
-
-  useEffect(() => {
     const controller = new AbortController();
-    if (fromQuery.trim().length < 2) { setFromResults([]); return () => controller.abort(); }
+    if (fromQuery.trim().length < 2) return () => controller.abort();
     const timer = setTimeout(() => void searchPlaces(fromQuery, campusSlug, controller.signal).then((result) => setFromResults(result.places)).catch(() => setFromResults([])), 180);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [fromQuery, campusSlug]);
   useEffect(() => {
     const controller = new AbortController();
-    if (toQuery.trim().length < 2) { setToResults([]); return () => controller.abort(); }
+    if (toQuery.trim().length < 2) return () => controller.abort();
     const timer = setTimeout(() => void searchPlaces(toQuery, campusSlug, controller.signal).then((result) => setToResults(result.places)).catch(() => setToResults([])), 180);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [toQuery, campusSlug]);
@@ -65,9 +58,9 @@ export function DirectionsApp() {
           <p className="text-xs text-ink-muted">Verified paths only</p><h1 className="mt-2 text-3xl font-medium tracking-[-.06em]">Get directions.</h1><p className="mt-2 text-sm leading-6 text-ink-secondary">Choose a verified origin and destination. Atlas will only return a route when both are connected to reviewed pedestrian paths.</p>
           <label htmlFor="directions-campus" className="mt-6 block text-xs text-ink-secondary">Campus</label><select id="directions-campus" value={campusSlug} onChange={(event) => { setCampusSlug(event.target.value); setFromPlace(null); setToPlace(null); setRoute(null); }} className="mt-2 h-11 w-full rounded-xl bg-surface px-3 text-sm ring-1 ring-[var(--border)] outline-none">{campuses.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select>
           <div className="mt-5 space-y-3">
-            <div><label htmlFor="directions-from" className="block text-xs text-ink-secondary">From</label><div className="mt-2 flex h-12 items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-[var(--border)]"><HugeiconsIcon icon={Location01Icon} size={17} className="text-ink-muted" /><input id="directions-from" value={fromQuery} onChange={(event) => { setFromQuery(event.target.value); setFromPlace(null); }} placeholder="Search origin" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted" /></div>{fromResults.length > 0 && !fromPlace && <div className="mt-1 rounded-xl bg-surface p-1">{fromResults.map((place) => <button type="button" key={place.slug} onClick={() => { setFromPlace(place); setFromQuery(place.name); setFromResults([]); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-surface-soft">{place.name} <span className="text-ink-muted">· {place.category}</span></button>)}</div>}</div>
+            <div><label htmlFor="directions-from" className="block text-xs text-ink-secondary">From</label><div className="mt-2 flex h-12 items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-[var(--border)]"><HugeiconsIcon icon={Location01Icon} size={17} className="text-ink-muted" /><input id="directions-from" value={fromQuery} onChange={(event) => { setFromQuery(event.target.value); setFromPlace(null); setFromResults([]); }} placeholder="Search origin" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted" /></div>{fromResults.length > 0 && !fromPlace && <div className="mt-1 rounded-xl bg-surface p-1">{fromResults.map((place) => <button type="button" key={place.slug} onClick={() => { setFromPlace(place); setFromQuery(place.name); setFromResults([]); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-surface-soft">{place.name} <span className="text-ink-muted">· {place.category}</span></button>)}</div>}</div>
             <div className="flex justify-end"><button type="button" onClick={swap} aria-label="Swap origin and destination" className="grid size-9 place-items-center rounded-full bg-surface text-ink-muted hover:text-accent"><HugeiconsIcon icon={ArrowUpDownIcon} size={16} /></button></div>
-            <div><label htmlFor="directions-to" className="block text-xs text-ink-secondary">To</label><div className="mt-2 flex h-12 items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-[var(--border)]"><HugeiconsIcon icon={Search01Icon} size={17} className="text-ink-muted" /><input id="directions-to" value={toQuery} onChange={(event) => { setToQuery(event.target.value); setToPlace(null); }} placeholder="Search destination" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted" /></div>{toResults.length > 0 && !toPlace && <div className="mt-1 rounded-xl bg-surface p-1">{toResults.map((place) => <button type="button" key={place.slug} onClick={() => { setToPlace(place); setToQuery(place.name); setToResults([]); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-surface-soft">{place.name} <span className="text-ink-muted">· {place.category}</span></button>)}</div>}</div>
+            <div><label htmlFor="directions-to" className="block text-xs text-ink-secondary">To</label><div className="mt-2 flex h-12 items-center gap-2 rounded-xl bg-surface px-3 ring-1 ring-[var(--border)]"><HugeiconsIcon icon={Search01Icon} size={17} className="text-ink-muted" /><input id="directions-to" value={toQuery} onChange={(event) => { setToQuery(event.target.value); setToPlace(null); setToResults([]); }} placeholder="Search destination" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted" /></div>{toResults.length > 0 && !toPlace && <div className="mt-1 rounded-xl bg-surface p-1">{toResults.map((place) => <button type="button" key={place.slug} onClick={() => { setToPlace(place); setToQuery(place.name); setToResults([]); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-surface-soft">{place.name} <span className="text-ink-muted">· {place.category}</span></button>)}</div>}</div>
           </div>
           <button type="button" onClick={() => void findRoute()} disabled={busy || !fromPlace || !toPlace} className="mt-5 w-full rounded-full bg-accent px-5 py-3.5 text-sm font-medium text-white disabled:opacity-50">{busy ? "Finding a verified route…" : "Find walking route"}</button>
           {error && <p role="alert" className="mt-4 rounded-xl bg-rose-500/10 p-3 text-xs leading-5 text-rose-400">{error}</p>}

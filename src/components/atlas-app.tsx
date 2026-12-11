@@ -90,7 +90,6 @@ export function AtlasApp() {
     const storedCampus = window.localStorage.getItem("atlas-campus");
     const storedSaved = window.localStorage.getItem("atlas-saved-campuses");
     const storedPlaces = window.localStorage.getItem("atlas-saved-places");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (storedTheme === "light" || storedTheme === "dark") setTheme(storedTheme);
     if (storedCampus) {
       const match = campuses.find((item) => item.slug === storedCampus);
@@ -221,7 +220,7 @@ export function AtlasApp() {
 
   const normalizedQuery = query.trim().toLowerCase();
   const matchingCampuses = normalizedQuery.length < 2 ? [] : campuses.filter((item) => (item.name + " " + item.shortName + " " + item.aliases.join(" ")).toLowerCase().includes(normalizedQuery));
-  const campusPlaces = snapshot?.campusSlug === campus.slug ? snapshot.places : [];
+  const campusPlaces = useMemo(() => snapshot?.campusSlug === campus.slug ? snapshot.places : [], [snapshot, campus.slug]);
   const mapPlaces = useMemo(() => selectedPlace && !campusPlaces.some((place) => place.slug === selectedPlace.slug)
     ? [...campusPlaces, selectedPlace]
     : campusPlaces, [campusPlaces, selectedPlace]);

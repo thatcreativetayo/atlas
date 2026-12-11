@@ -20,7 +20,7 @@ export function SharingApp() {
     try { await fetchCurrentUser(); setSignedIn(true); const data = await fetchMyShares(); setShares(data.shares); }
     catch { setSignedIn(false); }
   }
-  useEffect(() => { void load(); return () => { if (timer.current) clearInterval(timer.current); }; }, []);
+  useEffect(() => { void Promise.resolve().then(load); return () => { if (timer.current) clearInterval(timer.current); }; }, []);
 
   async function create() {
     setError(""); setStatus("");

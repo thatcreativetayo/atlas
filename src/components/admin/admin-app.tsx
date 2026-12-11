@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, CheckmarkCircle02Icon, FileImportIcon, Message01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, CheckmarkCircle02Icon, FileImportIcon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { adminRequest } from "@/lib/api";
 
 type Tab = "overview" | "reports" | "feedback" | "places" | "import";

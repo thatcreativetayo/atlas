@@ -23,7 +23,7 @@ export function ShareViewer({ token }: { token: string }) {
     }
   }
   useEffect(() => {
-    void refresh();
+    void Promise.resolve().then(refresh);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
   useEffect(() => {
@@ -47,7 +47,7 @@ export function ShareViewer({ token }: { token: string }) {
           <h1 className="mt-6 text-3xl font-medium tracking-[-.06em]">Shared location</h1>
           <p className="mt-2 text-sm leading-6 text-ink-secondary">Someone has invited you to view their latest shared location.</p>
           {state === "loading" && <p className="mt-8 text-sm text-ink-muted">Checking this link…</p>}
-          {state === "consent" && <div className="mt-8"><p className="text-sm">Accept this invitation to view the location. The owner won't send updates until you accept.</p><button type="button" onClick={() => void accept()} className="mt-4 w-full rounded-full bg-accent px-5 py-3 text-sm font-medium text-white">Accept and view location</button></div>}
+          {state === "consent" && <div className="mt-8"><p className="text-sm">Accept this invitation to view the location. The owner will not send updates until you accept.</p><button type="button" onClick={() => void accept()} className="mt-4 w-full rounded-full bg-accent px-5 py-3 text-sm font-medium text-white">Accept and view location</button></div>}
           {state === "active" && (
             <div className="mt-8 space-y-4">
               <div className="rounded-2xl bg-surface-soft p-4">
