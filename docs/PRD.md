@@ -106,7 +106,7 @@ Atlas should reduce the time, uncertainty and effort required to move from "I ne
 - FR-004: Campus selection must be preserved across sessions where practical.
 - FR-005: Users must be able to browse without creating an account.
 - FR-006: The interface must support dark and light themes and respect system preference initially.
-- FR-007: All user-facing content must use Onest and the Hugeicons icon system.
+- FR-007: All user-facing content must use Google Sans Flex and the Hugeicons icon system.
 - FR-008: Search and map browsing must have accessible non-map alternatives.
 
 ### P1 — Places and discovery

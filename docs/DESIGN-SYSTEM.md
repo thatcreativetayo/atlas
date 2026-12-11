@@ -19,7 +19,7 @@ A restrained, map-first interface language for Atlas.
 |---|---|---|
 | Canvas | `#FAF8F9` | `#0D0B10` |
 | Surface | `#FFFFFF` | `#151219` |
-| Soft surface | `#F4EFF1` | `#1D1922` |
+| Soft surface | `#F3F1F2` | `#1D1922` |
 | Primary ink | `#21191E` | `#F8F5F7` |
 | Secondary ink | `#62565D` | `#B7AEB8` |
 | Muted ink | `#81747B` | `#8A818D` |

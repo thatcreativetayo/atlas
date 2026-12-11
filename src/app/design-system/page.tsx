@@ -79,12 +79,11 @@ export default function DesignSystemPage() {
   const [selectedFilter, setSelectedFilter] = useState("All places");
   const [enabled, setEnabled] = useState(true);
   const [saved, setSaved] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (darkMode) root.setAttribute("data-theme", "dark");
-    else root.removeAttribute("data-theme");
+    root.setAttribute("data-theme", darkMode ? "dark" : "light");
     return () => root.removeAttribute("data-theme");
   }, [darkMode]);
 
