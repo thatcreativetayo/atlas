@@ -22,14 +22,15 @@ export function CampusMap({ places, selectedPlace, theme, onSelect, routeGeometr
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const style = process.env.NEXT_PUBLIC_MAP_STYLE_URL || DEFAULT_STYLE;
-  const initialCenter = places[0]?.location.coordinates;
+  const initialCenterLng = places[0]?.location.coordinates[0];
+  const initialCenterLat = places[0]?.location.coordinates[1];
 
   useEffect(() => {
-    if (!containerRef.current || !initialCenter) return;
+    if (!containerRef.current || initialCenterLng === undefined || initialCenterLat === undefined) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
       style,
-      center: initialCenter,
+      center: [initialCenterLng, initialCenterLat],
       zoom: 16,
       attributionControl: { compact: true },
       cooperativeGestures: true,
@@ -42,7 +43,7 @@ export function CampusMap({ places, selectedPlace, theme, onSelect, routeGeometr
       map.remove();
       mapRef.current = null;
     };
-  }, [style, initialCenter?.[0], initialCenter?.[1]]);
+  }, [style, initialCenterLng, initialCenterLat]);
 
   useEffect(() => {
     const map = mapRef.current;

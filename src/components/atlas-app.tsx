@@ -90,10 +90,10 @@ export function AtlasApp() {
     const storedCampus = window.localStorage.getItem("atlas-campus");
     const storedSaved = window.localStorage.getItem("atlas-saved-campuses");
     const storedPlaces = window.localStorage.getItem("atlas-saved-places");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (storedTheme === "light" || storedTheme === "dark") setTheme(storedTheme);
     if (storedCampus) {
       const match = campuses.find((item) => item.slug === storedCampus);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (match) setCampus(match);
     }
     if (storedPlaces) {
