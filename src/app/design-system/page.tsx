@@ -81,9 +81,7 @@ export default function DesignSystemPage() {
       <header className="sticky top-0 z-30 border-b border-ink/[0.045] bg-canvas/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="flex items-center gap-2.5 text-ink no-underline">
-            <span className="grid size-8 place-items-center rounded-[11px] rounded-bl-[4px] bg-accent text-sm font-semibold text-white">a</span>
             <span className="text-[17px] font-semibold tracking-[-0.06em]">atlas</span>
-            <span className="ml-2 hidden text-xs text-ink-muted sm:inline">/ design system</span>
           </a>
           <a href="/" className="rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink">
             Back to atlas <span aria-hidden="true">↗</span>
