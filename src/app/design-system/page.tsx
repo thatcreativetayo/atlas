@@ -25,8 +25,6 @@ const typeStyles = [
   { name: "heading two", size: "22 / 28", className: "text-[22px] font-medium tracking-[-0.035em]", sample: "Places around you" },
   { name: "heading three", size: "18 / 24", className: "text-lg font-medium tracking-[-0.025em]", sample: "Popular destinations" },
   { name: "body", size: "14 / 22", className: "text-sm leading-[22px]", sample: "A clear, comfortable reading size for everyday interface content." },
-  { name: "small", size: "12 / 18", className: "text-xs leading-[18px]", sample: "Helpful supporting information" },
-  { name: "caption", size: "10 / 14", className: "text-[10px] leading-[14px] tracking-[0.04em]", sample: "Quiet metadata" },
 ];
 
 const spacing = [
@@ -84,12 +82,12 @@ export default function DesignSystemPage() {
 
   return (
     <main className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-ink/[0.045] bg-canvas/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 bg-black/3 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="/" className="flex items-center gap-2.5 text-ink no-underline">
             <span className="text-[17px] font-semibold tracking-[-0.06em]">atlas</span>
           </a>
-          <a href="/" className="rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink">
+          <a href="/" className="rounded-full px-4 py-2.5 text-xs text-ink-secondary flex items-center gap-1 justify-center transition-colors bg-black/5 hover:text-ink">
             Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} />
           </a>
         </div>
@@ -97,7 +95,7 @@ export default function DesignSystemPage() {
 
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-[170px_minmax(0,820px)] lg:gap-20 lg:px-12">
         <aside className="sticky top-[68px] z-20 -mx-5 flex gap-1 overflow-x-auto bg-canvas/95 px-5 py-3 backdrop-blur lg:mx-0 lg:block lg:h-[calc(100vh-68px)] lg:overflow-visible lg:bg-transparent lg:px-0 lg:py-12">
-          <p className="hidden px-3 pb-3 text-[10px] font-medium tracking-[0.08em] text-ink-muted lg:block">On this page</p>
+          <p className="hidden px-3 pb-3 text-[14px] text-accent font-medium tracking-[-0.01em] lg:block">On this page</p>
           {[
             ["Foundations", "foundations"],
             ["Colour", "colour"],
@@ -112,7 +110,7 @@ export default function DesignSystemPage() {
             <a
               key={id}
               href={id === "foundations" ? "#top" : `#${id}`}
-              className="shrink-0 rounded-full px-3 py-2 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink lg:block lg:rounded-lg"
+              className="shrink-0 rounded-full px-4 py-2.5 text-xs text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink lg:block lg:rounded-full"
             >
               {label}
             </a>
@@ -121,20 +119,13 @@ export default function DesignSystemPage() {
 
         <div className="min-w-0 pb-20">
           <section id="top" className="flex min-h-[440px] flex-col justify-center py-20 sm:min-h-[520px] sm:py-28">
-            <p className="mb-7 text-xs text-accent">Atlas · product language · 01</p>
-            <h1 className="max-w-2xl text-[clamp(3.25rem,8vw,6.5rem)] font-medium leading-[0.98] tracking-[-0.075em]">
+            <h1 className="max-w-2xl text-[clamp(3.25rem,8vw,4rem)] font-medium leading-[0.98] tracking-[-0.03em]">
               Made to feel
-              <br />
-              <span className="text-accent">effortless.</span>
+              <span className="text-accent"> effortless.</span>
             </h1>
-            <p className="mt-8 max-w-md text-sm leading-7 text-ink-secondary sm:text-base">
+            <p className="mt-2 max-w-md text-sm leading-7 text-ink-secondary sm:text-base">
               A quieter interface for finding your way around campus. Clear type, considered spacing and just enough colour.
             </p>
-            <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-ink-muted">
-              <span>Google Sans Flex</span>
-              <span>Tailwind CSS v4</span>
-              <span>Light and dark themes</span>
-            </div>
           </section>
 
           <Section id="foundations" title="Foundations" note="A small set of deliberate decisions, reused consistently across the product.">
@@ -163,7 +154,7 @@ export default function DesignSystemPage() {
                 ["Error", "#FCEBED", "#A51D32"],
                 ["Info", "#EAF1FA", "#245E9B"],
               ].map(([label, background, foreground]) => (
-                <span key={label} style={{ backgroundColor: background, color: foreground }} className="rounded-full px-3 py-1.5 text-xs font-medium">
+                <span key={label} style={{ backgroundColor: background, color: foreground }} className="rounded-full px-4 py-2.5 text-xs font-medium">
                   {label}
                 </span>
               ))}
@@ -171,7 +162,7 @@ export default function DesignSystemPage() {
           </Section>
 
           <Section id="typography" title="Typography" note="Google Sans Flex, mostly regular and medium. Hierarchy comes from scale and spacing rather than heavy weights or all-caps labels.">
-            <div className="divide-y divide-ink/[0.06]">
+            <div className="">
               {typeStyles.map((style) => (
                 <div key={style.name} className="grid gap-3 py-6 sm:grid-cols-[130px_minmax(0,1fr)] sm:items-center sm:gap-8">
                   <div>
@@ -204,7 +195,7 @@ export default function DesignSystemPage() {
                 ["Extra large", "24px", "rounded-3xl"],
               ].map(([label, value, radius]) => (
                 <div key={label} className="flex items-center gap-3 pr-5">
-                  <div className={`size-12 bg-accent-soft ${radius}`} />
+                  <div className={`size-12 bg-accent ${radius}`} />
                   <div><p className="text-xs font-medium">{label}</p><p className="mt-1 text-[11px] text-ink-muted">{value}</p></div>
                 </div>
               ))}
@@ -213,13 +204,13 @@ export default function DesignSystemPage() {
 
           <Section id="components" title="Components" note="Useful, familiar patterns with restrained surfaces and consistent interaction states.">
             <div className="space-y-12">
-              <div id="buttons">
+              <div id="buttons" className="space-y-5">
                 <p className="mb-5 text-sm font-medium">Buttons</p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <button className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white shadow-[0_2px_8px_rgba(190,18,60,0.10)] transition hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">Get directions <Icon icon={ArrowUpRight01Icon} size={15} /></button>
-                  <button className="rounded-xl bg-surface-soft px-5 py-3 text-sm font-medium text-ink transition hover:bg-ink/[0.08]">Secondary</button>
-                  <button className="rounded-xl px-4 py-3 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink">Quiet action</button>
-                  <button disabled className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white opacity-40">Disabled</button>
+                  <button className="rounded-full bg-accent cursor-pointer hover:opacity-90 px-5 py-2.5 flex items-center gap-1 text-[14px] font-medium text-white transition-all">Get directions <Icon icon={ArrowUpRight01Icon} size={15} /></button>
+                  <button className="rounded-full cursor-pointer hover:opacity-90 bg-surface-soft px-5 py-3 text-sm font-medium text-ink transition hover:bg-ink/[0.08]">Secondary</button>
+                  <button className="rounded-full cursor-pointer hover:opacity-90 px-4 py-2.5 text-sm text-ink-secondary transition hover:bg-surface-soft hover:text-ink">Quiet action</button>
+                  <button disabled className="rounded-full cursor-not-allowed opacity-50 bg-accent px-5 py-2.5 flex items-center gap-1 text-[14px] font-medium text-white transition-all">Disabled <Icon icon={ArrowUpRight01Icon} size={15} /></button>
                 </div>
               </div>
 
@@ -228,12 +219,12 @@ export default function DesignSystemPage() {
                   <span className="mb-2 block text-xs font-medium">Search campus</span>
                   <input
                     placeholder="Places, faculties, hostels…"
-                    className="h-12 w-full rounded-xl bg-surface-soft px-4 text-sm text-ink outline-none transition placeholder:text-ink-muted focus:bg-surface focus:ring-2 focus:ring-accent/20"
+                    className="w-full rounded-full bg-surface-soft px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink-muted focus:ring-2 focus:ring-accent/50"
                   />
                 </label>
                 <label className="block">
                   <span className="mb-2 block text-xs font-medium">Choose a campus</span>
-                  <select defaultValue="naraguta" className="h-12 w-full appearance-none rounded-xl bg-surface-soft px-4 text-sm text-ink outline-none focus:ring-2 focus:ring-accent/20">
+                  <select defaultValue="naraguta" className="py-3 w-full appearance-none rounded-full bg-surface-soft px-4 text-sm text-ink outline-none focus:ring-2 focus:ring-accent/20">
                     <option value="naraguta">Naraguta</option>
                     <option value="bauchi-road">Bauchi Road</option>
                     <option value="township">Township</option>
@@ -249,7 +240,7 @@ export default function DesignSystemPage() {
                     <button
                       key={filter}
                       onClick={() => setSelectedFilter(filter)}
-                      className={`rounded-full px-4 py-2.5 text-xs transition ${selectedFilter === filter ? "bg-accent-soft text-accent-strong" : "bg-surface-soft text-ink-secondary hover:text-ink"}`}
+                      className={`rounded-full px-4 py-2.5 text-xs cursor-pointer transition ${selectedFilter === filter ? "bg-accent text-white" : "bg-surface-soft text-ink-secondary hover:text-ink"}`}
                     >
                       {filter}
                     </button>
@@ -260,12 +251,12 @@ export default function DesignSystemPage() {
               <div>
                 <p className="mb-5 text-sm font-medium">Tabs and toggle</p>
                 <div className="flex flex-wrap items-center justify-between gap-6">
-                  <div className="inline-flex rounded-xl bg-surface-soft p-1">
+                  <div className="inline-flex rounded-full bg-surface-soft p-1">
                     {["Explore", "Saved", "Nearby"].map((tab) => (
                       <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`rounded-lg px-4 py-2 text-xs transition ${activeTab === tab ? "bg-surface text-ink shadow-[0_1px_5px_rgba(30,20,25,0.045)]" : "text-ink-muted hover:text-ink"}`}
+                        className={`rounded-full px-4 py-2 text-xs transition ${activeTab === tab ? "bg-surface text-ink shadow-[0_1px_5px_rgba(30,20,25,0.045)]" : "text-ink-muted hover:text-ink"}`}
                       >
                         {tab}
                       </button>
@@ -283,13 +274,13 @@ export default function DesignSystemPage() {
           </Section>
 
           <Section id="navigation" title="Navigation" note="Navigation should feel present without competing with the map.">
-            <div className="flex max-w-md items-center gap-2 rounded-2xl bg-surface px-3 py-3 shadow-[0_8px_30px_rgba(38,20,28,0.035)]">
+            <div className="flex max-w-xs items-center gap-1 rounded-full bg-surface px-1 py-1 shadow-[0_8px_30px_rgba(38,20,28,0.010)]">
               {[
                 [<Icon icon={Compass01Icon} size={20} />, "Explore"],
                 [<Icon icon={Bookmark01Icon} size={20} />, "Saved"],
                 [<Icon icon={MoreHorizontalIcon} size={20} />, "More"],
               ].map(([icon, label]) => (
-                <button key={label} className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-xl py-3 text-xs transition ${label === "Explore" ? "bg-accent-soft text-accent-strong" : "text-ink-muted hover:bg-surface-soft"}`}>
+                <button key={label} className={`flex min-w-0 flex-1 font-medium flex-col items-center gap-0.5 rounded-full py-1.5 text-xs transition ${label === "Explore" ? "bg-accent-soft text-accent-strong" : "text-ink-muted hover:bg-surface-soft"}`}>
                   <span className="leading-none">{icon}</span>
                   {label}
                 </button>
@@ -299,24 +290,23 @@ export default function DesignSystemPage() {
 
           <Section id="feedback" title="Feedback" note="Keep messages short, human and clear about what happens next.">
             <div className="max-w-lg space-y-3">
-              <div className="flex items-center gap-3 rounded-xl bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
-              <div className="flex items-center gap-3 rounded-xl bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
-              <div className="flex items-center gap-3 rounded-xl bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
+              <div className="flex items-center gap-3 rounded-full bg-[#E9F5ED] px-4 py-3 text-xs text-[#176B43]"><Icon icon={Tick01Icon} size={17} /><span>Place saved</span></div>
+              <div className="flex items-center gap-3 rounded-full bg-[#FFF4DF] px-4 py-3 text-xs text-[#87520B]"><Icon icon={InformationCircleIcon} size={17} /><span>Showing the latest campus data stored on this device.</span></div>
+              <div className="flex items-center gap-3 rounded-full bg-[#FCEBED] px-4 py-3 text-xs text-[#A51D32]"><Icon icon={Alert02Icon} size={17} /><span>Couldn't load places. Check your connection and try again.</span></div>
             </div>
           </Section>
 
           <Section id="places" title="Place preview" note="The place name and useful details come first.">
-            <article className="max-w-md overflow-hidden rounded-2xl bg-surface shadow-[0_8px_30px_rgba(38,20,28,0.035)]">
+            <article className="max-w-md overflow-hidden rounded-3xl bg-surface shadow-[0_8px_30px_rgba(38,20,28,0.010)]">
               <div className="flex h-36 items-end justify-between bg-gradient-to-br from-[#F7E8EC] to-[#F8F4F4] p-5">
                 <span className="text-4xl font-medium tracking-[-0.07em] text-accent/80">UJ</span>
                 <span className="rounded-full bg-white/70 px-3 py-1.5 text-[11px] text-ink-secondary backdrop-blur">Academic</span>
               </div>
               <div className="p-5">
                 <h3 className="text-base font-medium tracking-[-0.025em]">Faculty of Natural Sciences</h3>
-                <p className="mt-1.5 text-xs text-ink-muted">Naraguta campus · Building</p>
+                <p className="mt-0.5 text-xs text-ink-muted">Naraguta campus · Building</p>
                 <div className="mt-6 flex items-center justify-between">
-                  <span className="text-[11px] text-ink-muted">Location details pending verification</span>
-                  <button onClick={() => setSaved(!saved)} className="rounded-lg px-3 py-2 text-xs font-medium text-accent transition hover:bg-accent-soft">
+                  <button onClick={() => setSaved(!saved)} className="rounded-full bg-accent cursor-pointer hover:opacity-90 px-4 py-2.25 text-[13px] font-medium text-white transition-all">
                     {saved ? "Saved" : "Save place"}
                   </button>
                 </div>
@@ -325,8 +315,7 @@ export default function DesignSystemPage() {
           </Section>
 
           <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/[0.06] py-8 text-[11px] text-ink-muted">
-            <span>Atlas design system · v1</span>
-            <a href="/" className="text-ink-secondary transition hover:text-accent">Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} /></a>
+            <a href="/" className="text-ink-secondary flex items-center gap-1 transition hover:text-accent">Back to atlas <Icon icon={ArrowUpRight01Icon} size={14} /></a>
           </footer>
         </div>
       </div>

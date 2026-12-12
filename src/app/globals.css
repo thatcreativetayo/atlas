@@ -18,7 +18,7 @@
   color-scheme: light;
   --bg: #faf8f9;
   --surface: #ffffff;
-  --surface-soft: #f4eff1;
+  --surface-soft: #f3f1f2;
   --surface-raised: #ffffff;
   --ink: #21191e;
   --ink-secondary: #62565d;
@@ -68,20 +68,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
 
-button {
-  color: inherit;
-  cursor: pointer;
-}
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+
+
+button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 3px;
 }
