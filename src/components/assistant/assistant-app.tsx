@@ -148,7 +148,7 @@ export function AssistantApp() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-ink-muted"><span className={`size-1.5 rounded-full ${listening ? "animate-pulse bg-rose-400" : "bg-emerald-400"}`} />{listening ? "Listening…" : "Voice-first assistant"}</div>
             <button type="button" onClick={() => { setVoiceOutput((value) => { if (value) stopSpeaking(); return !value; }); }} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs text-ink-muted transition hover:bg-surface-soft hover:text-ink" aria-pressed={voiceOutput}>
-              <HugeiconsIcon icon={voiceOutput ? VolumeHighIcon : VolumeOffIcon} size={15} />{voiceOutput ? "Voice replies on" : "Voice replies off"}
+              <HugeiconsIcon icon={voiceOutput ? VolumeHighIcon : VolumeMute01Icon} size={15} />{voiceOutput ? "Voice replies on" : "Voice replies off"}
             </button>
           </div>
           <form onSubmit={(event) => void submit(event)} className="rounded-[24px] bg-surface p-3 ring-1 ring-[var(--border)] focus-within:ring-2 focus-within:ring-accent/50">
