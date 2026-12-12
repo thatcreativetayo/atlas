@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, ArrowUp01Icon, Compass01Icon, Location01Icon, Mic01Icon, MicOff01Icon, VolumeHighIcon, VolumeOffIcon, SparklesIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowUp01Icon, Compass01Icon, Location01Icon, Mic01Icon, MicOff01Icon, VolumeHighIcon, VolumeMute01Icon, SparklesIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
 import { campuses } from "@/lib/campuses";
 import { fetchAssistantStatus, sendAssistantMessage } from "@/lib/api";
 import Magnet from "@/components/react-bits/magnet";
@@ -40,7 +40,26 @@ export function AssistantApp() {
   }, []);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, sending]);
 
-  function toggleListening() {\n    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }\n    const recognition = createSpeechRecognition();\n    if (!recognition) { setError("Voice input is not supported in this browser. Try a current version of Chrome or Edge, or type your question."); return; }\n    recognitionRef.current = recognition;\n    recognition.onresult = (event) => {\n      let transcript = "";\n      for (let index = event.resultIndex; index < event.results.length; index += 1) transcript += event.results[index][0]?.transcript ?? "";\n      if (transcript.trim()) setDraft((current) => `${current}${current.trim() ? " " : ""}${transcript.trim()}`);\n    };\n    recognition.onerror = (event) => {\n      setListening(false);\n      setError(event.error === "not-allowed" ? "Microphone access was blocked. Allow microphone access in your browser settings." : "Voice input stopped. You can try again or type your question.");\n    };\n    recognition.onend = () => setListening(false);\n    try { recognition.start(); setListening(true); setError(""); }\n    catch { setListening(false); setError("The microphone could not start. Check that another tab is not using it."); }\n  }\n\n  function enableNearby() {
+  function toggleListening() {
+    if (listening) { recognitionRef.current?.stop(); setListening(false); return; }
+    const recognition = createSpeechRecognition();
+    if (!recognition) { setError("Voice input is not supported in this browser. Try a current version of Chrome or Edge, or type your question."); return; }
+    recognitionRef.current = recognition;
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let index = event.resultIndex; index < event.results.length; index += 1) transcript += event.results[index][0]?.transcript ?? "";
+      if (transcript.trim()) setDraft((current) => `${current}${current.trim() ? " " : ""}${transcript.trim()}`);
+    };
+    recognition.onerror = (event) => {
+      setListening(false);
+      setError(event.error === "not-allowed" ? "Microphone access was blocked. Allow microphone access in your browser settings." : "Voice input stopped. You can try again or type your question.");
+    };
+    recognition.onend = () => setListening(false);
+    try { recognition.start(); setListening(true); setError(""); }
+    catch { setListening(false); setError("The microphone could not start. Check that another tab is not using it."); }
+  }
+
+  function enableNearby() {
     if (!shareLocation) {
       setShareLocation(true);
       navigator.geolocation?.getCurrentPosition(
@@ -69,7 +88,8 @@ export function AssistantApp() {
         messages: next.slice(-8),
         ...(shareLocation && location ? { location, shareLocation: true } : {}),
       });
-      setMessages((current) => [...current, { role: "assistant", content: result.answer }]);\n      if (voiceOutput) speakText(result.answer);
+      setMessages((current) => [...current, { role: "assistant", content: result.answer }]);
+      if (voiceOutput) speakText(result.answer);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The assistant couldn't respond.");
       setMessages((current) => [...current, { role: "assistant", content: "I couldn't reach the assistant just now. Your campus search and map tools remain available." }]);
@@ -125,10 +145,19 @@ export function AssistantApp() {
         </section>
 
         <section className="sticky bottom-0 -mx-4 border-t border-[var(--border)] bg-canvas/95 px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:-mx-6 sm:px-6">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">\n            <div className="flex items-center gap-2 text-xs text-ink-muted"><span className={`size-1.5 rounded-full ${listening ? "animate-pulse bg-rose-400" : "bg-emerald-400"}`} />{listening ? "Listening…" : "Voice-first assistant"}</div>\n            <button type="button" onClick={() => { setVoiceOutput((value) => { if (value) stopSpeaking(); return !value; }); }} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs text-ink-muted transition hover:bg-surface-soft hover:text-ink" aria-pressed={voiceOutput}>\n              <HugeiconsIcon icon={voiceOutput ? VolumeHighIcon : VolumeOffIcon} size={15} />{voiceOutput ? "Voice replies on" : "Voice replies off"}\n            </button>\n          </div>\n          <form onSubmit={(event) => void submit(event)} className="rounded-[24px] bg-surface p-3 ring-1 ring-[var(--border)] focus-within:ring-2 focus-within:ring-accent/50">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-ink-muted"><span className={`size-1.5 rounded-full ${listening ? "animate-pulse bg-rose-400" : "bg-emerald-400"}`} />{listening ? "Listening…" : "Voice-first assistant"}</div>
+            <button type="button" onClick={() => { setVoiceOutput((value) => { if (value) stopSpeaking(); return !value; }); }} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs text-ink-muted transition hover:bg-surface-soft hover:text-ink" aria-pressed={voiceOutput}>
+              <HugeiconsIcon icon={voiceOutput ? VolumeHighIcon : VolumeOffIcon} size={15} />{voiceOutput ? "Voice replies on" : "Voice replies off"}
+            </button>
+          </div>
+          <form onSubmit={(event) => void submit(event)} className="rounded-[24px] bg-surface p-3 ring-1 ring-[var(--border)] focus-within:ring-2 focus-within:ring-accent/50">
             <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void submit(); } }} rows={2} maxLength={3000} placeholder="Ask Atlas anything about UniJos…" className="max-h-36 min-h-[56px] w-full resize-y bg-transparent px-2 py-1 text-sm leading-6 outline-none placeholder:text-ink-muted" />
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex flex-wrap items-center gap-2">\n                <button type="button" onClick={toggleListening} className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs transition ${listening ? "bg-accent-soft text-accent" : "text-ink-muted hover:bg-surface-soft"}`} aria-pressed={listening} aria-label={listening ? "Stop voice input" : "Start voice input"}><HugeiconsIcon icon={listening ? MicOff01Icon : Mic01Icon} size={15} />{listening ? "Stop listening" : "Speak"}</button>\n                <button type="button" onClick={enableNearby} className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs transition ${shareLocation ? "bg-accent-soft text-accent" : "text-ink-muted hover:bg-surface-soft"}`}><HugeiconsIcon icon={Location01Icon} size={15} />{shareLocation ? "Location shared for this chat" : "Use my location"}</button>\n              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={toggleListening} className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs transition ${listening ? "bg-accent-soft text-accent" : "text-ink-muted hover:bg-surface-soft"}`} aria-pressed={listening} aria-label={listening ? "Stop voice input" : "Start voice input"}><HugeiconsIcon icon={listening ? MicOff01Icon : Mic01Icon} size={15} />{listening ? "Stop listening" : "Speak"}</button>
+                <button type="button" onClick={enableNearby} className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs transition ${shareLocation ? "bg-accent-soft text-accent" : "text-ink-muted hover:bg-surface-soft"}`}><HugeiconsIcon icon={Location01Icon} size={15} />{shareLocation ? "Location shared for this chat" : "Use my location"}</button>
+              </div>
               <Magnet padding={30} magnetStrength={7} maxOffset={5}>
                 <ShimmerButton type="submit" disabled={!aiStatus?.enabled || sending || !draft.trim()} className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">
                   {sending ? "Thinking…" : "Ask Atlas"} <HugeiconsIcon icon={ArrowUp01Icon} size={15} />
@@ -137,7 +166,8 @@ export function AssistantApp() {
             </div>
           </form>
           {error && <p role="alert" className="mt-2 text-xs text-rose-400">{error}</p>}
-          {!voiceSupported && <p className="mt-2 text-center text-[11px] text-ink-muted">This browser does not expose speech recognition. Voice replies can still use installed system voices; try Chrome or Edge for voice input.</p>}\n          {!aiStatus?.enabled && <p className="mt-3 text-center text-[11px] text-ink-muted">The NVIDIA key is not configured on the API deployment yet. This assistant will activate when the server secret is added.</p>}
+          {!voiceSupported && <p className="mt-2 text-center text-[11px] text-ink-muted">This browser does not expose speech recognition. Voice replies can still use installed system voices; try Chrome or Edge for voice input.</p>}
+          {!aiStatus?.enabled && <p className="mt-3 text-center text-[11px] text-ink-muted">The NVIDIA key is not configured on the API deployment yet. This assistant will activate when the server secret is added.</p>}
           <p className="mt-2 text-center text-[10px] text-ink-muted">Atlas uses verified campus records. Location is sent only when you explicitly enable it for this chat.</p>
         </section>
       </div>
